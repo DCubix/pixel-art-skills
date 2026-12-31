@@ -6,7 +6,7 @@
       "name": "pixel-art-skills",
       "source": "./",
       "description": "Pixel-art sprites, seamless & UV textures, and low-poly 3D pixel-art models.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "license": "MIT",
       "repository": "https://github.com/DCubix/pixel-art-skills",
       "keywords": ["pixel-art", "sprites", "textures", "low-poly", "3d", "gamedev"]
