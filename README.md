@@ -15,7 +15,7 @@ Every preview below was rendered directly from the editable plain-text sources i
 
 | Skill | Format | Highlights |
 | --- | --- | --- |
-| **`pixel-art-sprites`** | `.spr` | Static & animated pixel sprites (characters, creatures, props, tilesets), Oklab reference palette extraction, 4-panel QA sheets, PNG/GIF/APNG/sheet/ZIP exports. |
+| **`pixel-art-sprites`** | `.spr`, `.json` | Static & animated pixel sprites, Oklab reference palette extraction, 4-panel QA sheets, PNG/GIF/APNG/sheet/ZIP exports, plus **modular 8-direction SDF characters**, **isometric 2:1 tilesets**, `pixel-atlas` v1 JSON, and **Godot 4** scripts. |
 | **`pixel-art-textures`** | `.pxt` | 2D seamless tileable surfaces, 1D trim sheets, animated water/lava/sci-fi loops, **UV wireframe layout analysis** (`analyze_uv.py`), palette-exact edge bleed, seam & coverage QA. |
 | **`pixel-art-3d`** | `.p3d.json` | Low-poly faceted 3D models with pixel-art textures, welded-normal inverted-hull outlines, alpha-cutout foliage cards, rigged animations, `.glb`/`.obj`+`.mtl`/`.bbmodel`/`.pxt` exports, and 6-panel QA sheets (Mesa OpenGL ES 2.0 with automatic pure-Python software fallback). |
 
@@ -50,6 +50,7 @@ Each skill also generates automated diagnostic QA sheets so the agent can visual
 ## Requirements
 
 - **Python 3.10+** and **Pillow** (`pip install pillow` or `uv run --with pillow python3 ...`)
+- **Optional (modular SDF sprites & isometric tilesets):** **NumPy** (`pip install numpy`) for `sdf_core.py`, `iso_core.py`, and `atlas_core.py` in `pixel-art-sprites`. All `.spr`, `.pxt`, and `.p3d.json` scripts continue to work without NumPy.
 - **Optional (Linux):** Mesa `libEGL.so.1` + `libGLESv2.so.2` for GPU/Mesa-accelerated headless 3D QA renders (`pixel-art-3d` falls back automatically to its built-in pure-Python software rasterizer when Mesa EGL is unavailable, or force it with `--software`).
 
 ---

@@ -1,12 +1,22 @@
 ---
 name: pixel-art-sprites
-description: Use this skill whenever the user asks to generate, draw, adjust, palette-swap, or animate pixel-perfect sprites—including characters and humans, animals and creatures, props/items/materials, environments/tilesets, sprite sheets, transparent GIFs/APNGs, and bulk ZIP exports—or to convert user-provided image references (photos, concept art, AI/JPEG renders, existing sprites) with automatic palette extraction into plain-text .spr grids, terminal ANSI previews, and an optional self-contained HTML player.
+description: Use this skill whenever the user asks to generate, draw, adjust, palette-swap, or animate pixel-perfect sprites—including characters and humans, animals and creatures, props/items/materials, environments/tilesets, sprite sheets, transparent GIFs/APNGs, and bulk ZIP exports—to convert user-provided image references (photos, concept art, AI/JPEG renders, existing sprites) with automatic palette extraction into plain-text .spr grids, terminal ANSI previews, and an optional HTML player, or to build modular characters in 8 directions with layered animation, a sprite atlas with JSON, an isometric tileset, or Godot scripts.
 license: MIT
-compatibility: Requires Python 3.10+ and Pillow (PIL) for rendering scripts.
+compatibility: Requires Python 3.10+ and Pillow (PIL) for .spr rendering scripts. Modular SDF characters and isometric tilesets also require NumPy.
 ---
 # Pixel Art Sprites
 
-Generate crisp, lossless, palette-verified **static and animated pixel art sprites** from editable plain-text `.spr` grids, verify visually via QA sheets, export game-ready assets (PNG/GIF/APNG/sheet/ZIP), and adapt delivery to terminal CLI agents, Antigravity, or web/IDE hosts.
+Generate crisp, lossless, palette-verified **static and animated pixel art sprites** from editable plain-text `.spr` grids (default), or build **modular 8-direction SDF characters** and **isometric 2:1 tilesets** exported as `pixel-atlas` PNG + JSON for game engines including Godot.
+
+## Choose a Method
+
+| Request | Method |
+| --- | --- |
+| One sprite, icon, prop, or one animation from one side | `.spr` grid (default) |
+| Several directions, many animations, modular parts, or animations that are mixed in the game | Modular SDF character |
+| Isometric tiles, walls, furniture | Isometric shapes |
+
+Read `"$SKILL_DIR/references/modular-sdf-sprites.md"` **only** when using the second or third method (and `"$SKILL_DIR/references/pixel-atlas-format.md"` for the JSON standard). Keep using the `.spr` workflow below for single sprites.
 
 ## Output Delivery (Environment-Aware)
 
@@ -35,8 +45,8 @@ Choose the delivery mode matching your active host environment:
 
 1. **Resolve `SKILL_DIR` and run scripts directly:**
    Set `SKILL_DIR` to the directory containing this `SKILL.md` (provided by your host runtime on activation; e.g., `~/.claude/skills/pixel-art-sprites`, `~/.gemini/skills/pixel-art-sprites`, `.agents/skills/pixel-art-sprites`, or your plugin directory). Invoke `python3 -B "$SKILL_DIR/scripts/<script>.py"` directly (`-B` skips `__pycache__`). Do **NOT** pre-read or copy bundled `scripts/*.py` or `assets/player_template.html`.
-2. **Dependencies (Python 3.10+ + Pillow):**
-   Scripts require only the Python standard library and `Pillow` (`PIL`). If `import PIL` fails locally, run via `uv run --with pillow python3 -B ...` or install `pillow`.
+2. **Dependencies (Python 3.10+ + Pillow; NumPy for SDF/iso):**
+   `.spr` scripts require only the Python standard library and `Pillow` (`PIL`). Modular SDF characters and isometric tilesets (`sdf_core.py`, `iso_core.py`, `atlas_core.py`) also require `numpy`. If `import PIL` fails locally, run via `uv run --with pillow python3 -B ...` or install `pillow`.
 3. **Start drawing immediately — do NOT pre-read `references/*.md`:** The Quick Cheat Sheet below covers core craft, shading, color, AA/banding, all 4 verified palettes, animation essentials, and all 4 domains. Go straight to authoring `sprites/<name>.spr`.
 4. **Optional deep-dive (max 1 file, edge cases only):** Open a single file from `"$SKILL_DIR/references/"` ONLY when explicitly tackling a specialized task (e.g., 47-tile blob autotile, 8-dir attack sheet, multi-gait quadruped/bird rigging, exotic materials).
 5. **Follow-up turns (edits, palette swaps, new animations):** **NEVER** re-read `SKILL.md` or `references/*.md`. Jump straight to editing/adding `sprites/<name>.spr`, running render (plus `--data-line` in Mode B/C), QA, and delivering.
@@ -71,7 +81,7 @@ Choose the delivery mode matching your active host environment:
 | **Props & Materials** | `45°` diagonal for swords/staves/keys. Steel = extreme contrast + sky/ground bounce; gold = brown→ochre→gold→cream; wood = broken `1px` grain + light bevel; glass = dark rim + lit highlight arc + bright meniscus; gems = crisp flat facets + white crest + bottom caustic; fire/magic = inverted lighting (white core→crimson/violet tips, no black outline). |
 | **Environments & Tilesets** | 4 tiers: actors > playable ledges (bright top bevel) > pass-through supports > low-contrast atmospheric BG. Wrap clusters across tile edges + keep negative space; never outline every brick. `9-slice` / `Wang-16` / `Blob-47` (4 quarter-tile pieces). `2:1` iso step lines. Calm water (`140–200ms`); 3-zone waterfall (`90–120ms`). |
 
-*Optional deep references in `$SKILL_DIR/references/` (never pre-read by default):* `pixel-art-craft.md`, `palettes.md`, `animation-principles.md`, `characters-and-humans.md`, `animals-and-creatures.md`, `props-and-materials.md`, `environments-and-tilesets.md`, `image-references.md`.
+*Optional deep references in `$SKILL_DIR/references/` (never pre-read by default):* `pixel-art-craft.md`, `palettes.md`, `animation-principles.md`, `characters-and-humans.md`, `animals-and-creatures.md`, `props-and-materials.md`, `environments-and-tilesets.md`, `image-references.md`, `modular-sdf-sprites.md`, `pixel-atlas-format.md`.
 
 ---
 
@@ -140,3 +150,13 @@ For follow-ups: edit `sprites/<name>.spr` in place, swap `[palette]` hexes clean
 - **Mode A (Terminal / CLI):** Print the saved asset paths (from `sprites/<name>_export/` and QA PNG), concise QA metrics, and note that an offline interactive HTML player can be generated on request via `python3 -B "$SKILL_DIR/scripts/build_player.py" sprites/*.spr --active <name> --out sprites/<name>_player.html`.
 - **Mode B (Antigravity):** On the first sprite, copy `<scratch_dir>/<name>_player.html` to `<Artifact Directory Path>/<name>_player.html` as a user-facing artifact (`UserFacing: true`, `RequestFeedback: false`) and note `APP_DATA at line <N>`. On follow-up turns, patch **ONLY** the single `const APP_DATA = ...;` line in place. Final message: output **ONLY** `<agent-embed src="file:///<Artifact Directory Path>/<player>.html"></agent-embed>`.
 - **Mode C (Web / IDE HTML Preview):** Save the self-contained `<name>_player.html` and exported asset bundle in the deliverable output directory (e.g., `sprites/<name>_player.html` and `sprites/<name>_export/`) for preview/download.
+
+---
+
+## Modular SDF Characters & Isometric Tiles (Alternate Methods)
+
+Use these only when requested (see **Choose a Method** above). Read `"$SKILL_DIR/references/modular-sdf-sprites.md"` first; the JSON spec is in `"$SKILL_DIR/references/pixel-atlas-format.md"`.
+
+- **Modular SDF character (`sdf_core.py` + `atlas_core.py`):** copy the layout of `"$SKILL_DIR/assets/examples/dog/"` (`rig.py`, `clips.py`, `build.py`), run `build.py --out <out_dir>`, then verify with `python3 -B "$SKILL_DIR/scripts/atlas_core.py" validate <out_dir>/<name>_atlas.json`, `test <out_dir>/<name>_atlas.json`, and `contact <out_dir>/<name>_atlas.json <clips> S,E,N,SE <out_dir>/check.png`. Inspect the contact sheet visually before delivering.
+- **Isometric 2:1 tileset (`iso_core.py` + `atlas_core.py`):** copy the layout of `"$SKILL_DIR/assets/examples/house/build_house.py"`, run `build_house.py --out <out_dir>`, and validate `<out_dir>/<name>.json` with `atlas_core.py validate`.
+- **Godot 4 loaders:** copy `"$SKILL_DIR/assets/godot/modular_sprite.gd"` and `"$SKILL_DIR/assets/godot/tileset_from_json.gd"` into your Godot project.
