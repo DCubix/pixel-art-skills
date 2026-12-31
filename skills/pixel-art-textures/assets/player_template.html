@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --pa-bg: #f8fafc;
+      --pa-fg: #0f172a;
+      --pa-muted: #64748b;
+      --pa-card: #ffffff;
+      --pa-border: #cbd5e1;
+      --pa-card-border: #e2e8f0;
+      --pa-primary: #2563eb;
+      --pa-primary-fg: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --pa-bg: #0f172a;
+        --pa-fg: #e2e8f0;
+        --pa-muted: #94a3b8;
+        --pa-card: #1e293b;
+        --pa-border: #334155;
+        --pa-card-border: #1e293b;
+        --pa-primary: #3b82f6;
+        --pa-primary-fg: #ffffff;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; border: 0 solid var(--border, var(--pa-border)); }
+    html { color-scheme: light dark; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.4; }
+    body { margin: 0; color: var(--foreground, var(--pa-fg)); }
+    html.standalone-theme body { background-color: var(--background, var(--pa-bg)); padding: 12px 16px; max-width: 960px; margin: 0 auto; }
+    button, select, input { font: inherit; color: inherit; }
+    button { background: transparent; cursor: pointer; margin: 0; }
+    select { background: var(--card, var(--pa-card)); color: var(--foreground, var(--pa-fg)); }
+    input[type="checkbox"] { margin: 0; }
+    canvas.pixelated { image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; image-rendering: pixelated; }
+    .hidden { display: none; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-3 { gap: 0.75rem; }
+    .space-y-2 > :not(:first-child) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not(:first-child) { margin-top: 0.625rem; }
+    .m-0 { margin: 0; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .p-0 { padding: 0; }
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[54px\] { min-width: 54px; }
+    .min-h-\[18px\] { min-height: 18px; }
+    .max-w-\[180px\] { max-width: 180px; }
+    .max-w-\[300px\] { max-width: 300px; }
+    .border { border-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-l { border-left-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .border-x { border-left-width: 1px; border-right-width: 1px; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-sm { border-radius: 0.125rem; }
+    .border-\[var\(--border\)\] { border-color: var(--border, var(--pa-border)); }
+    .border-\[var\(--card-border\)\] { border-color: var(--card-border, var(--pa-card-border)); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary, var(--pa-primary)); }
+    .ring-1 { box-shadow: 0 0 0 1px var(--pa-ring-color, var(--primary, var(--pa-primary))); }
+    .ring-\[var\(--primary\)\] { --pa-ring-color: var(--primary, var(--pa-primary)); }
+    .bg-transparent { background-color: transparent; }
+    .bg-\[var\(--card\)\] { background-color: var(--card, var(--pa-card)); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary, var(--pa-primary)); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground, var(--pa-fg)); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground, var(--pa-muted)); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground, var(--pa-primary-fg)); }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary, var(--pa-primary)); }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .font-medium { font-weight: 500; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .leading-none { line-height: 1; }
+    .leading-snug { line-height: 1.375; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .overflow-hidden { overflow: hidden; }
+    .hover\:opacity-80:hover { opacity: 0.8; }
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .active\:opacity-80:active { opacity: 0.8; }
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .transition-all { transition-property: all; transition-duration: 150ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-colors { transition-property: color, background-color, border-color; transition-duration: 150ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-opacity { transition-property: opacity; transition-duration: 150ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-start { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- Top compact control bar -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+        <select id="texture-select" aria-label="Select texture"
+          class="hidden px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono max-w-[180px]"></select>
+
+        <!-- Animated playback controls -->
+        <div id="anim-controls" class="hidden flex-wrap items-center gap-1.5">
+          <div class="inline-flex items-center rounded border border-[var(--border)] overflow-hidden">
+            <button id="prev-btn" type="button" title="Previous frame" class="px-2 py-1 bg-[var(--card)] text-[var(--foreground)] hover:opacity-80">‹</button>
+            <button id="play-btn" type="button" class="px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium border-x border-[var(--border)] min-w-[54px]">Pause</button>
+            <button id="next-btn" type="button" title="Next frame" class="px-2 py-1 bg-[var(--card)] text-[var(--foreground)] hover:opacity-80">›</button>
+          </div>
+          <div class="inline-flex items-center rounded border border-[var(--border)] overflow-hidden" role="group" aria-label="Speed">
+            <button type="button" data-speed="0.5" class="speed-btn px-1.5 py-1 font-mono transition-colors">0.5×</button>
+            <button type="button" data-speed="1" class="speed-btn px-1.5 py-1 font-mono border-l border-[var(--border)] transition-colors">1×</button>
+            <button type="button" data-speed="1.5" class="speed-btn px-1.5 py-1 font-mono border-l border-[var(--border)] transition-colors">1.5×</button>
+          </div>
+        </div>
+
+        <!-- Seamless repeat & offset controls -->
+        <div id="tile-controls" class="hidden inline-flex items-center rounded border border-[var(--border)] overflow-hidden" role="group" aria-label="Tile repeat"></div>
+        <button id="offset-btn" type="button" class="hidden px-2 py-1 rounded border border-[var(--border)] font-mono transition-colors" title="Toroidal half-offset seam check (drag canvas to pan, double-click to reset)">Offset ½</button>
+        <label id="seams-wrap" class="hidden items-center gap-1 text-[var(--muted-foreground)] cursor-pointer select-none px-0.5">
+          <input id="seams-toggle" type="checkbox" class="accent-[var(--primary)]" />
+          <span>Seams</span>
+        </label>
+
+        <!-- UV zoom, wireframe & bleed controls -->
+        <div id="zoom-controls" class="hidden inline-flex items-center rounded border border-[var(--border)] overflow-hidden" role="group" aria-label="Zoom"></div>
+        <label id="uv-wrap" class="hidden items-center gap-1 text-[var(--muted-foreground)] cursor-pointer select-none px-0.5">
+          <input id="uv-toggle" type="checkbox" class="accent-[var(--primary)]" />
+          <span>UV</span>
+        </label>
+        <label id="bleed-wrap" class="hidden items-center gap-1 text-[var(--muted-foreground)] cursor-pointer select-none px-0.5">
+          <input id="bleed-toggle" type="checkbox" class="accent-[var(--primary)]" />
+          <span>Bleed</span>
+        </label>
+
+        <!-- Shared BG & pixel grid controls -->
+        <div id="bg-controls" class="inline-flex items-center rounded border border-[var(--border)] overflow-hidden" role="group" aria-label="Background">
+          <button type="button" data-bg="checker" class="bg-btn px-1.5 py-1 transition-colors">Checker</button>
+          <button type="button" data-bg="dark" class="bg-btn px-1.5 py-1 border-l border-[var(--border)] transition-colors">Dark</button>
+          <button type="button" data-bg="light" class="bg-btn px-1.5 py-1 border-l border-[var(--border)] transition-colors">Light</button>
+        </div>
+        <label class="inline-flex items-center gap-1 text-[var(--muted-foreground)] cursor-pointer select-none px-0.5">
+          <input id="grid-toggle" type="checkbox" class="accent-[var(--primary)]" />
+          <span>Grid</span>
+        </label>
+      </div>
+
+      <button id="primary-dl-btn" type="button"
+        class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 active:opacity-80 transition-opacity whitespace-nowrap">
+        Download PNG
+      </button>
+    </div>
+
+    <!-- Main workspace row -->
+    <div class="flex flex-col sm:flex-row sm:items-start gap-3 min-w-0">
+      <div class="flex flex-col items-start gap-1 shrink-0">
+        <div class="inline-flex items-center justify-center p-1.5 rounded border border-[var(--border)] bg-[var(--card)]" style="min-width: 268px; min-height: 204px;">
+          <canvas id="main-canvas" width="256" height="256" class="pixelated block"></canvas>
+        </div>
+        <div id="readout" class="font-mono text-xs tabular-nums text-[var(--muted-foreground)] min-h-[18px] max-w-[300px] truncate"></div>
+      </div>
+
+      <div class="flex-1 min-w-0 space-y-2">
+        <div id="side-panel" class="min-w-0"></div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[var(--card-border)] text-xs">
+          <div id="export-strip" class="flex flex-wrap items-center gap-1.5"></div>
+          <span id="status-msg" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (!getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim()) {
+      document.documentElement.classList.add("standalone-theme");
+    }
+    const APP_DATA = __TEXTURES_DATA_JSON__;
+
+    const TEXTURES = APP_DATA.textures;
+    let activeIdx = Math.max(0, Math.min(APP_DATA.activeIndex || 0, TEXTURES.length - 1));
+    let currentFrame = 0;
+    let playing = false;
+    let speed = 1;
+    let tileRep = [2, 2];
+    let panX = 0;
+    let panY = 0;
+    let showSeams = false;
+    let uvZoom = 4;
+    let showUvOverlay = true;
+    let applyBleed = true;
+    let bgMode = "checker";
+    let showGrid = false;
+    let hoverPixel = null;
+    let timerId = null;
+    let isDragging = false;
+    let dragStartClientX = 0;
+    let dragStartClientY = 0;
+    let dragStartPanX = 0;
+    let dragStartPanY = 0;
+
+    const uvImageCache = new Map();
+    const dilatedCache = new Map();
+
+    const textureSelect = document.getElementById("texture-select");
+    const animControls = document.getElementById("anim-controls");
+    const tileControls = document.getElementById("tile-controls");
+    const offsetBtn = document.getElementById("offset-btn");
+    const seamsWrap = document.getElementById("seams-wrap");
+    const seamsToggle = document.getElementById("seams-toggle");
+    const zoomControls = document.getElementById("zoom-controls");
+    const uvWrap = document.getElementById("uv-wrap");
+    const uvToggle = document.getElementById("uv-toggle");
+    const bleedWrap = document.getElementById("bleed-wrap");
+    const bleedToggle = document.getElementById("bleed-toggle");
+    const bgControls = document.getElementById("bg-controls");
+    const gridToggle = document.getElementById("grid-toggle");
+    const primaryDlBtn = document.getElementById("primary-dl-btn");
+    const mainCanvas = document.getElementById("main-canvas");
+    const mainCtx = mainCanvas.getContext("2d");
+    const readoutEl = document.getElementById("readout");
+    const sidePanel = document.getElementById("side-panel");
+    const exportStrip = document.getElementById("export-strip");
+    const statusEl = document.getElementById("status-msg");
+    const playBtn = document.getElementById("play-btn");
+
+    let thumbCards = [];
+    let thumbCanvases = [];
+    let swatchEls = {};
+
+    function tex() {
+      return TEXTURES[activeIdx];
+    }
+
+    function isAnimated(t = tex()) {
+      return t.frames.length > 1;
+    }
+
+    function isUv(t = tex()) {
+      return t.mode === "uv";
+    }
+
+    function hasTransparency(t = tex()) {
+      for (const f of t.frames) {
+        for (const row of f.grid) {
+          for (let x = 0; x < row.length; x++) {
+            if (!t.palette[row[x]]) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function totalDuration(t = tex()) {
+      return t.frames.reduce((sum, f) => sum + f.duration_ms, 0);
+    }
+
+    function usedOpaquePalette(t = tex()) {
+      const used = new Set();
+      for (const f of t.frames) {
+        for (const row of f.grid) {
+          for (let x = 0; x < row.length; x++) {
+            const ch = row[x];
+            if (t.palette[ch]) used.add(ch);
+          }
+        }
+      }
+      return Object.keys(t.palette).filter((k) => t.palette[k] && used.has(k));
+    }
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function parseHexRgba(hex) {
+      if (!hex) return null;
+      const h = hex.startsWith("#") ? hex.slice(1) : hex;
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) : 255;
+      return [r, g, b, a];
+    }
+
+    function getRawFrameCells(t, frameIdx) {
+      const f = t.frames[frameIdx];
+      const w = t.width;
+      const h = t.height;
+      const cells = new Array(w * h);
+      for (let y = 0; y < h; y++) {
+        const row = f.grid[y];
+        for (let x = 0; x < w; x++) {
+          const k = row[x];
+          const hex = t.palette[k] || null;
+          cells[y * w + x] = { key: k, hex: hex, bleed: false };
+        }
+      }
+      return cells;
+    }
+
+    function pickDominantHex(hits) {
+      const counts = new Map();
+      let bestCount = 0;
+      for (let i = 0; i < hits.length; i++) {
+        const hx = hits[i];
+        const next = (counts.get(hx) || 0) + 1;
+        counts.set(hx, next);
+        if (next > bestCount) bestCount = next;
+      }
+      const tied = [];
+      counts.forEach((cnt, hx) => {
+        if (cnt === bestCount) tied.push(hx);
+      });
+      tied.sort();
+      return tied[0];
+    }
+
+    function getEffectiveCells(t, frameIdx, withBleed) {
+      if (!withBleed || !isUv(t) || !t.bleed || t.bleed <= 0) {
+        return getRawFrameCells(t, frameIdx);
+      }
+      const cacheKey = `${activeIdx}:${frameIdx}:${t.bleed}`;
+      if (dilatedCache.has(cacheKey)) return dilatedCache.get(cacheKey);
+      const w = t.width;
+      const h = t.height;
+      let cur = getRawFrameCells(t, frameIdx);
+      const cards = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      const diags = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+      for (let pass = 0; pass < t.bleed; pass++) {
+        const nxt = cur.slice();
+        let changed = false;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = y * w + x;
+            if (cur[idx].hex) continue;
+            const cHits = [];
+            for (let i = 0; i < 4; i++) {
+              const nx = x + cards[i][0];
+              const ny = y + cards[i][1];
+              if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                const p = cur[ny * w + nx];
+                if (p.hex) cHits.push(p.hex);
+              }
+            }
+            if (cHits.length > 0) {
+              nxt[idx] = { key: ".", hex: pickDominantHex(cHits), bleed: true };
+              changed = true;
+              continue;
+            }
+            const dHits = [];
+            for (let i = 0; i < 4; i++) {
+              const nx = x + diags[i][0];
+              const ny = y + diags[i][1];
+              if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                const p = cur[ny * w + nx];
+                if (p.hex) dHits.push(p.hex);
+              }
+            }
+            if (dHits.length > 0) {
+              nxt[idx] = { key: ".", hex: pickDominantHex(dHits), bleed: true };
+              changed = true;
+            }
+          }
+        }
+        cur = nxt;
+        if (!changed) break;
+      }
+      dilatedCache.set(cacheKey, cur);
+      return cur;
+    }
+
+    function getUvOverlayImage(t) {
+      if (!t.uvOverlayDataUrl) return null;
+      if (uvImageCache.has(t.uvOverlayDataUrl)) return uvImageCache.get(t.uvOverlayDataUrl);
+      const img = new Image();
+      img.onload = () => { draw(); };
+      img.src = t.uvOverlayDataUrl;
+      uvImageCache.set(t.uvOverlayDataUrl, img);
+      return img;
+    }
+
+    function fitViewScale(t = tex()) {
+      const rx = isUv(t) ? 1 : tileRep[0];
+      const ry = isUv(t) ? 1 : tileRep[1];
+      const totalW = t.width * rx;
+      const totalH = t.height * ry;
+      if (isUv(t)) return uvZoom;
+      return Math.max(1, Math.floor(256 / Math.max(totalW, totalH)));
+    }
+
+    function isLightTheme() {
+      if (document.documentElement.classList.contains("light")) return true;
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
+      const m = bg.match(/^#([0-9a-f]{6})$/i);
+      if (m) {
+        const v = m[1];
+        const lum = 0.299 * parseInt(v.slice(0, 2), 16) + 0.587 * parseInt(v.slice(2, 4), 16) + 0.114 * parseInt(v.slice(4, 6), 16);
+        return lum > 140;
+      }
+      if (window.matchMedia) {
+        return !window.matchMedia("(prefers-color-scheme: dark)").matches;
+      }
+      return false;
+    }
+
+    function drawBackdrop(ctx, w, h, cell) {
+      if (bgMode === "dark") {
+        ctx.fillStyle = "#18181b";
+        ctx.fillRect(0, 0, w, h);
+      } else if (bgMode === "light") {
+        ctx.fillStyle = "#f4f4f5";
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const light = isLightTheme();
+        const c1 = light ? "#e4e4e7" : "#27272a";
+        const c2 = light ? "#f4f4f5" : "#3f3f46";
+        for (let y = 0; y < h; y += cell) {
+          for (let x = 0; x < w; x += cell) {
+            ctx.fillStyle = (((x / cell) + (y / cell)) % 2 === 0) ? c1 : c2;
+            ctx.fillRect(x, y, cell, cell);
+          }
+        }
+      }
+    }
+
+    function drawCellsOnto(ctx, w, h, cells, ox, oy, scale, rx, ry, shiftX, shiftY) {
+      const totalW = w * rx;
+      const totalH = h * ry;
+      for (let ty = 0; ty < totalH; ty++) {
+        const sy = mod(ty - shiftY, h);
+        const rowOff = sy * w;
+        for (let tx = 0; tx < totalW; tx++) {
+          const sx = mod(tx - shiftX, w);
+          const hex = cells[rowOff + sx].hex;
+          if (hex) {
+            ctx.fillStyle = hex;
+            ctx.fillRect(ox + tx * scale, oy + ty * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    function defaultStatus(t = tex()) {
+      const palLabel = t.paletteName ? t.paletteName.toUpperCase() : "CUSTOM";
+      const colors = usedOpaquePalette(t).length;
+      if (isUv(t)) {
+        const cov = (t.uvCoveragePct !== null && t.uvCoveragePct !== undefined) ? ` · ${t.uvCoveragePct.toFixed(1)}% UV` : "";
+        return `${t.width}×${t.height} · UV${cov} · ${palLabel} · ${colors}c`;
+      }
+      if (isAnimated(t)) {
+        return `${t.mode} · ${colors}c · ${totalDuration(t)}ms`;
+      }
+      return `${t.width}×${t.height} · ${t.mode} · ${palLabel} · ${colors}c`;
+    }
+
+    function flashStatus(msg) {
+      statusEl.textContent = msg;
+      clearTimeout(flashStatus._t);
+      flashStatus._t = setTimeout(() => {
+        statusEl.textContent = defaultStatus();
+      }, 2400);
+    }
+
+    function buildTileOptions(t) {
+      let opts;
+      if (t.mode === "seamless_x") {
+        opts = [[1, 1], [2, 1], [3, 1]];
+      } else if (t.mode === "seamless_y") {
+        opts = [[1, 1], [1, 2], [1, 3]];
+      } else {
+        opts = [[1, 1], [2, 2], [3, 3]];
+      }
+      if (t.tile && t.tile.length === 2) {
+        tileRep = [t.tile[0], t.tile[1]];
+      } else {
+        tileRep = opts[1];
+      }
+      tileControls.innerHTML = "";
+      opts.forEach((pair, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.rep = `${pair[0]}x${pair[1]}`;
+        btn.className = "tile-btn px-2 py-1 font-mono transition-colors" + (idx > 0 ? " border-l border-[var(--border)]" : "");
+        btn.textContent = `${pair[0]}×${pair[1]}`;
+        btn.addEventListener("click", () => {
+          tileRep = [pair[0], pair[1]];
+          draw();
+        });
+        tileControls.appendChild(btn);
+      });
+    }
+
+    function buildZoomOptions(t) {
+      const top = Math.max(1, Math.min(8, Math.floor(256 / Math.max(t.width, t.height))));
+      const mid = Math.max(1, Math.round(top * 0.5));
+      const vals = Array.from(new Set([1, mid, top])).sort((a, b) => a - b);
+      uvZoom = top;
+      zoomControls.innerHTML = "";
+      vals.forEach((z, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.zoom = String(z);
+        btn.className = "zoom-btn px-2 py-1 font-mono transition-colors" + (idx > 0 ? " border-l border-[var(--border)]" : "");
+        btn.textContent = `${z}×`;
+        btn.addEventListener("click", () => {
+          uvZoom = z;
+          draw();
+        });
+        zoomControls.appendChild(btn);
+      });
+    }
+
+    function buildSidePanel(t) {
+      sidePanel.innerHTML = "";
+      thumbCards = [];
+      thumbCanvases = [];
+      swatchEls = {};
+
+      if (isAnimated(t)) {
+        const count = t.frames.length;
+        const gridEl = document.createElement("div");
+        if (count <= 12) {
+          const thumbSize = count <= 8 ? 44 : 32;
+          gridEl.className = "grid grid-cols-4 gap-1.5";
+          t.frames.forEach((f, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "flex flex-col items-center gap-0.5 p-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition-all min-w-0";
+            btn.title = `Frame ${idx + 1}: ${f.name} (${f.duration_ms}ms)`;
+            const c = document.createElement("canvas");
+            c.width = thumbSize;
+            c.height = thumbSize;
+            c.className = "pixelated block";
+            c.style.width = `${thumbSize}px`;
+            c.style.height = `${thumbSize}px`;
+            const meta = document.createElement("span");
+            meta.className = "font-mono text-xs tabular-nums leading-none text-[var(--muted-foreground)]";
+            meta.textContent = `${idx + 1}·${f.duration_ms}`;
+            btn.appendChild(c);
+            btn.appendChild(meta);
+            btn.addEventListener("click", () => {
+              setPlaying(false);
+              currentFrame = idx;
+              draw();
+            });
+            gridEl.appendChild(btn);
+            thumbCards.push(btn);
+            thumbCanvases.push(c);
+          });
+        } else {
+          gridEl.className = "grid grid-cols-6 gap-1";
+          t.frames.forEach((f, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "px-1 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono text-xs tabular-nums hover:opacity-90 transition-all";
+            btn.title = `Frame ${idx + 1}: ${f.name} (${f.duration_ms}ms)`;
+            btn.textContent = String(idx + 1);
+            btn.addEventListener("click", () => {
+              setPlaying(false);
+              currentFrame = idx;
+              draw();
+            });
+            gridEl.appendChild(btn);
+            thumbCards.push(btn);
+          });
+        }
+        sidePanel.appendChild(gridEl);
+      } else {
+        const keys = usedOpaquePalette(t);
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5";
+        const palLabel = t.paletteName ? t.paletteName.toUpperCase() : "Custom";
+        header.innerHTML = `<span class="font-medium text-[var(--foreground)]">${palLabel} Palette</span><span class="font-mono tabular-nums">${keys.length} colors</span>`;
+        sidePanel.appendChild(header);
+
+        const wrap = document.createElement("div");
+        if (keys.length <= 12) {
+          wrap.className = "grid grid-cols-2 gap-1.5";
+        } else if (keys.length <= 18) {
+          wrap.className = "grid grid-cols-3 gap-1";
+        } else {
+          wrap.className = "flex flex-wrap gap-1";
+        }
+        keys.forEach((k) => {
+          const hex = t.palette[k];
+          const item = document.createElement("div");
+          item.title = `${k} = ${hex}`;
+          const chip = document.createElement("span");
+          chip.className = "w-3.5 h-3.5 rounded-sm border border-[var(--border)] shrink-0";
+          chip.style.backgroundColor = hex;
+          if (keys.length <= 18) {
+            item.className = "flex items-center gap-1.5 px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs min-w-0 transition-colors";
+            const lbl = document.createElement("span");
+            lbl.className = "font-mono truncate text-[var(--foreground)]";
+            lbl.textContent = keys.length <= 12 ? `${k} ${hex}` : k;
+            item.appendChild(chip);
+            item.appendChild(lbl);
+          } else {
+            item.className = "p-0.5 rounded border border-[var(--border)] bg-[var(--card)]";
+            item.appendChild(chip);
+          }
+          wrap.appendChild(item);
+          swatchEls[k] = item;
+        });
+        sidePanel.appendChild(wrap);
+
+        const info = document.createElement("div");
+        info.className = "mt-2 text-xs font-mono text-[var(--muted-foreground)] leading-snug";
+        if (isUv(t)) {
+          const parts = [];
+          if (t.uvIslandCount !== null && t.uvIslandCount !== undefined) parts.push(`${t.uvIslandCount} islands`);
+          if (t.uvCoveragePct !== null && t.uvCoveragePct !== undefined) parts.push(`${t.uvCoveragePct.toFixed(1)}% covered`);
+          if (t.bleed > 0) parts.push(`bleed ${t.bleed}px`);
+          info.textContent = parts.join(" · ") || "UV texture";
+        } else {
+          const sInfo = t.seamInfo || {};
+          const parts = [];
+          if (sInfo.xRatio !== null && sInfo.xRatio !== undefined) parts.push(`X=${sInfo.xRatio.toFixed(2)}`);
+          if (sInfo.yRatio !== null && sInfo.yRatio !== undefined) parts.push(`Y=${sInfo.yRatio.toFixed(2)}`);
+          const state = (sInfo.warnings && sInfo.warnings.length > 0) ? "Check seam" : "Seamless OK";
+          info.textContent = parts.length ? `${state} (${parts.join(", ")}) · drag to pan` : "Drag canvas to pan";
+        }
+        sidePanel.appendChild(info);
+      }
+    }
+
+    function makeSmallBtn(label, mono, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 ${mono ? "font-mono" : ""}`;
+      btn.textContent = label;
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    function exportScale(t) {
+      return Math.max(t.width, t.height) <= 32 ? 8 : 4;
+    }
+
+    function buildExportStrip(t) {
+      exportStrip.innerHTML = "";
+      const es = exportScale(t);
+      if (isAnimated(t)) {
+        exportStrip.appendChild(makeSmallBtn("GIF 1×", true, () => {
+          downloadBytes(encodeGif89a(t, 1, speed), `${t.name}.gif`, "image/gif");
+          flashStatus(`Saved ${t.name}.gif (${speed}×)`);
+        }));
+        exportStrip.appendChild(makeSmallBtn(`GIF ${es}×`, true, () => {
+          downloadBytes(encodeGif89a(t, es, speed), `${t.name}_${es}x.gif`, "image/gif");
+          flashStatus(`Saved ${t.name}_${es}x.gif (${speed}×)`);
+        }));
+        exportStrip.appendChild(makeSmallBtn("Sheet PNG", false, async () => {
+          const bytes = await canvasToPngBytes(renderSheetCanvas(t));
+          downloadBytes(bytes, `${t.name}_sheet.png`, "image/png");
+          flashStatus(`Saved ${t.name}_sheet.png`);
+        }));
+        exportStrip.appendChild(makeSmallBtn("Frame PNG", false, async () => {
+          const fname = frameFileName(t, currentFrame);
+          const bytes = await canvasToPngBytes(renderFrameCanvas(t, currentFrame, 1, true, false));
+          downloadBytes(bytes, fname, "image/png");
+          flashStatus(`Saved ${fname}`);
+        }));
+        if (!isUv(t)) {
+          const tr = t.mode === "seamless_x" ? [3, 1] : (t.mode === "seamless_y" ? [1, 3] : [3, 3]);
+          exportStrip.appendChild(makeSmallBtn(`Tiled ${tr[0]}×${tr[1]}`, true, async () => {
+            const bytes = await canvasToPngBytes(renderTiledCanvas(t, currentFrame, tr[0], tr[1], 1));
+            downloadBytes(bytes, `${t.name}_tiled_${tr[0]}x${tr[1]}.png`, "image/png");
+            flashStatus(`Saved ${t.name}_tiled_${tr[0]}x${tr[1]}.png`);
+          }));
+        }
+      } else if (isUv(t)) {
+        exportStrip.appendChild(makeSmallBtn("PNG 1×", true, async () => {
+          const bytes = await canvasToPngBytes(renderFrameCanvas(t, 0, 1, true, false));
+          downloadBytes(bytes, `${t.name}.png`, "image/png");
+          flashStatus(`Saved ${t.name}.png`);
+        }));
+        if (t.bleed > 0) {
+          exportStrip.appendChild(makeSmallBtn("PNG Raw", false, async () => {
+            const bytes = await canvasToPngBytes(renderFrameCanvas(t, 0, 1, false, false));
+            downloadBytes(bytes, `${t.name}_raw.png`, "image/png");
+            flashStatus(`Saved ${t.name}_raw.png`);
+          }));
+        }
+        if (t.uvOverlayDataUrl) {
+          exportStrip.appendChild(makeSmallBtn("PNG + UV", false, async () => {
+            const bytes = await canvasToPngBytes(renderFrameCanvas(t, 0, 1, false, true));
+            downloadBytes(bytes, `${t.name}_uv_overlay.png`, "image/png");
+            flashStatus(`Saved ${t.name}_uv_overlay.png`);
+          }));
+        }
+        exportStrip.appendChild(makeSmallBtn(`PNG ${es}×`, true, async () => {
+          const bytes = await canvasToPngBytes(renderFrameCanvas(t, 0, es, true, false));
+          downloadBytes(bytes, `${t.name}_${es}x.png`, "image/png");
+          flashStatus(`Saved ${t.name}_${es}x.png`);
+        }));
+        exportStrip.appendChild(makeSmallBtn("ZIP", true, async () => {
+          await downloadZip(false);
+        }));
+      } else {
+        const tr = t.mode === "seamless_x" ? [3, 1] : (t.mode === "seamless_y" ? [1, 3] : [3, 3]);
+        exportStrip.appendChild(makeSmallBtn("PNG 1×", true, async () => {
+          const bytes = await canvasToPngBytes(renderFrameCanvas(t, 0, 1, false, false));
+          downloadBytes(bytes, `${t.name}.png`, "image/png");
+          flashStatus(`Saved ${t.name}.png`);
+        }));
+        exportStrip.appendChild(makeSmallBtn(`PNG ${es}×`, true, async () => {
+          const bytes = await canvasToPngBytes(renderFrameCanvas(t, 0, es, false, false));
+          downloadBytes(bytes, `${t.name}_${es}x.png`, "image/png");
+          flashStatus(`Saved ${t.name}_${es}x.png`);
+        }));
+        exportStrip.appendChild(makeSmallBtn(`Tiled ${tr[0]}×${tr[1]}`, true, async () => {
+          const bytes = await canvasToPngBytes(renderTiledCanvas(t, 0, tr[0], tr[1], 1));
+          downloadBytes(bytes, `${t.name}_tiled_${tr[0]}x${tr[1]}.png`, "image/png");
+          flashStatus(`Saved ${t.name}_tiled_${tr[0]}x${tr[1]}.png`);
+        }));
+        exportStrip.appendChild(makeSmallBtn("ZIP", true, async () => {
+          await downloadZip(false);
+        }));
+      }
+    }
+
+    function updateControlStyles() {
+      const t = tex();
+      const anim = isAnimated(t);
+      const uv = isUv(t);
+      const showBg = uv || hasTransparency(t);
+
+      animControls.classList.toggle("hidden", !anim);
+      animControls.classList.toggle("flex", anim);
+
+      tileControls.classList.toggle("hidden", uv);
+      tileControls.classList.toggle("inline-flex", !uv);
+      offsetBtn.classList.toggle("hidden", uv);
+      seamsWrap.classList.toggle("hidden", uv);
+      seamsWrap.classList.toggle("inline-flex", !uv);
+
+      zoomControls.classList.toggle("hidden", !uv);
+      zoomControls.classList.toggle("inline-flex", uv);
+      uvWrap.classList.toggle("hidden", !(uv && t.uvOverlayDataUrl));
+      uvWrap.classList.toggle("inline-flex", Boolean(uv && t.uvOverlayDataUrl));
+      bleedWrap.classList.toggle("hidden", !(uv && t.bleed > 0));
+      bleedWrap.classList.toggle("inline-flex", Boolean(uv && t.bleed > 0));
+      bgControls.classList.toggle("hidden", !showBg);
+      bgControls.classList.toggle("inline-flex", showBg);
+
+      mainCanvas.style.cursor = uv ? "crosshair" : (isDragging ? "grabbing" : "grab");
+
+      primaryDlBtn.textContent = (TEXTURES.length > 1 || anim) ? "Download All (.zip)" : "Download PNG";
+      playBtn.textContent = playing ? "Pause" : "Play";
+
+      const isOffsetActive = !uv && (panX !== 0 || panY !== 0);
+      offsetBtn.classList.toggle("bg-[var(--primary)]", isOffsetActive);
+      offsetBtn.classList.toggle("text-[var(--primary-foreground)]", isOffsetActive);
+      offsetBtn.classList.toggle("bg-[var(--card)]", !isOffsetActive);
+      offsetBtn.classList.toggle("text-[var(--foreground)]", !isOffsetActive);
+
+      document.querySelectorAll(".speed-btn").forEach((btn) => {
+        const active = Number(btn.dataset.speed) === speed;
+        btn.classList.toggle("bg-[var(--primary)]", active);
+        btn.classList.toggle("text-[var(--primary-foreground)]", active);
+        btn.classList.toggle("bg-[var(--card)]", !active);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+      document.querySelectorAll(".tile-btn").forEach((btn) => {
+        const active = btn.dataset.rep === `${tileRep[0]}x${tileRep[1]}`;
+        btn.classList.toggle("bg-[var(--primary)]", active);
+        btn.classList.toggle("text-[var(--primary-foreground)]", active);
+        btn.classList.toggle("bg-[var(--card)]", !active);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+      document.querySelectorAll(".zoom-btn").forEach((btn) => {
+        const active = Number(btn.dataset.zoom) === uvZoom;
+        btn.classList.toggle("bg-[var(--primary)]", active);
+        btn.classList.toggle("text-[var(--primary-foreground)]", active);
+        btn.classList.toggle("bg-[var(--card)]", !active);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+      document.querySelectorAll(".bg-btn").forEach((btn) => {
+        const active = btn.dataset.bg === bgMode;
+        btn.classList.toggle("bg-[var(--primary)]", active);
+        btn.classList.toggle("text-[var(--primary-foreground)]", active);
+        btn.classList.toggle("bg-[var(--card)]", !active);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+    }
+
+    function highlightSwatch(activeKey) {
+      Object.entries(swatchEls).forEach(([k, el]) => {
+        const isActive = k === activeKey;
+        el.classList.toggle("border-[var(--primary)]", isActive);
+        el.classList.toggle("ring-1", isActive);
+        el.classList.toggle("ring-[var(--primary)]", isActive);
+      });
+    }
+
+    function drawThumbs(t) {
+      if (!isAnimated(t)) return;
+      thumbCards.forEach((card, idx) => {
+        const active = idx === currentFrame;
+        card.classList.toggle("border-[var(--primary)]", active);
+        card.classList.toggle("ring-1", active);
+        card.classList.toggle("ring-[var(--primary)]", active);
+      });
+      if (thumbCanvases.length === 0) return;
+      thumbCanvases.forEach((c, idx) => {
+        const ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        drawBackdrop(ctx, c.width, c.height, 4);
+        const cells = getEffectiveCells(t, idx, isUv(t) && applyBleed);
+        const off = document.createElement("canvas");
+        off.width = t.width;
+        off.height = t.height;
+        drawCellsOnto(off.getContext("2d"), t.width, t.height, cells, 0, 0, 1, 1, 1, 0, 0);
+        ctx.drawImage(off, 0, 0, c.width, c.height);
+      });
+    }
+
+    function drawReadout(t) {
+      const cells = getEffectiveCells(t, currentFrame, isUv(t) && applyBleed);
+      if (hoverPixel) {
+        const sx = isUv(t) ? hoverPixel.x : mod(hoverPixel.x - panX, t.width);
+        const sy = isUv(t) ? hoverPixel.y : mod(hoverPixel.y - panY, t.height);
+        const u = ((sx + 0.5) / t.width).toFixed(2);
+        const v = ((sy + 0.5) / t.height).toFixed(2);
+        const cell = cells[sy * t.width + sx];
+        if (cell && cell.hex) {
+          const tag = cell.bleed ? "bleed" : cell.key;
+          readoutEl.textContent = `(${sx},${sy}) · UV(${u},${v}) · ${tag} · ${cell.hex}`;
+          if (!isAnimated(t)) highlightSwatch(cell.bleed ? null : cell.key);
+        } else {
+          readoutEl.textContent = `(${sx},${sy}) · UV(${u},${v}) · transparent`;
+          if (!isAnimated(t)) highlightSwatch(null);
+        }
+      } else if (isAnimated(t)) {
+        const f = t.frames[currentFrame];
+        readoutEl.textContent = `Frame ${currentFrame + 1}/${t.frames.length} · ${f.name} · ${f.duration_ms}ms`;
+      } else if (isUv(t)) {
+        const raw = t.frames[0];
+        let opaque = 0;
+        for (const row of raw.grid) {
+          for (let x = 0; x < row.length; x++) {
+            if (t.palette[row[x]]) opaque++;
+          }
+        }
+        readoutEl.textContent = `Hover texel · ${t.width}×${t.height} · ${opaque} raw px`;
+        highlightSwatch(null);
+      } else {
+        const offTxt = (panX !== 0 || panY !== 0) ? ` · pan(${panX},${panY})` : "";
+        readoutEl.textContent = `Drag to pan · ${t.width}×${t.height} · ${tileRep[0]}×${tileRep[1]}${offTxt}`;
+        highlightSwatch(null);
+      }
+    }
+
+    function draw() {
+      const t = tex();
+      const uv = isUv(t);
+      const rx = uv ? 1 : tileRep[0];
+      const ry = uv ? 1 : tileRep[1];
+      const scale = fitViewScale(t);
+      const w = t.width * rx * scale;
+      const h = t.height * ry * scale;
+      mainCanvas.width = w;
+      mainCanvas.height = h;
+      mainCanvas.style.width = `${w}px`;
+      mainCanvas.style.height = `${h}px`;
+      mainCtx.imageSmoothingEnabled = false;
+
+      drawBackdrop(mainCtx, w, h, Math.max(4, scale));
+      const cells = getEffectiveCells(t, currentFrame, uv && applyBleed);
+      drawCellsOnto(mainCtx, t.width, t.height, cells, 0, 0, scale, rx, ry, uv ? 0 : panX, uv ? 0 : panY);
+
+      if (uv && showUvOverlay && t.uvOverlayDataUrl) {
+        const ovImg = getUvOverlayImage(t);
+        if (ovImg && ovImg.complete && ovImg.naturalWidth > 0) {
+          mainCtx.drawImage(ovImg, 0, 0, w, h);
+        }
+      }
+
+      if (!uv && showSeams) {
+        mainCtx.save();
+        mainCtx.strokeStyle = "rgba(255, 82, 82, 0.85)";
+        mainCtx.lineWidth = 1;
+        mainCtx.setLineDash([4, 3]);
+        mainCtx.beginPath();
+        const sx0 = mod(panX, t.width);
+        const sy0 = mod(panY, t.height);
+        for (let tx = 0; tx < rx; tx++) {
+          const xPos = (tx * t.width + sx0) * scale + 0.5;
+          if (xPos > 1 && xPos < w - 1) {
+            mainCtx.moveTo(xPos, 0);
+            mainCtx.lineTo(xPos, h);
+          }
+          if (sx0 > 0) {
+            const joinX = (tx * t.width) * scale + 0.5;
+            if (joinX > 1 && joinX < w - 1) {
+              mainCtx.moveTo(joinX, 0);
+              mainCtx.lineTo(joinX, h);
+            }
+          }
+        }
+        for (let ty = 0; ty < ry; ty++) {
+          const yPos = (ty * t.height + sy0) * scale + 0.5;
+          if (yPos > 1 && yPos < h - 1) {
+            mainCtx.moveTo(0, yPos);
+            mainCtx.lineTo(w, yPos);
+          }
+          if (sy0 > 0) {
+            const joinY = (ty * t.height) * scale + 0.5;
+            if (joinY > 1 && joinY < h - 1) {
+              mainCtx.moveTo(0, joinY);
+              mainCtx.lineTo(w, joinY);
+            }
+          }
+        }
+        mainCtx.stroke();
+        mainCtx.restore();
+      }
+
+      if (showGrid && scale >= 4) {
+        mainCtx.strokeStyle = bgMode === "light" ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.18)";
+        mainCtx.lineWidth = 1;
+        mainCtx.beginPath();
+        for (let x = 0; x <= t.width * rx; x++) {
+          mainCtx.moveTo(x * scale + 0.5, 0);
+          mainCtx.lineTo(x * scale + 0.5, h);
+        }
+        for (let y = 0; y <= t.height * ry; y++) {
+          mainCtx.moveTo(0, y * scale + 0.5);
+          mainCtx.lineTo(w, y * scale + 0.5);
+        }
+        mainCtx.stroke();
+      }
+
+      if (hoverPixel) {
+        mainCtx.strokeStyle = bgMode === "light" ? "#111827" : "#ffffff";
+        mainCtx.lineWidth = 1;
+        mainCtx.strokeRect(hoverPixel.x * scale + 0.5, hoverPixel.y * scale + 0.5, Math.max(1, scale - 1), Math.max(1, scale - 1));
+      }
+
+      drawThumbs(t);
+      drawReadout(t);
+      updateControlStyles();
+    }
+
+    function scheduleNext() {
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      const t = tex();
+      if (!playing || !isAnimated(t)) return;
+      const delay = Math.max(20, Math.round(t.frames[currentFrame].duration_ms / speed));
+      timerId = setTimeout(() => {
+        currentFrame = (currentFrame + 1) % t.frames.length;
+        draw();
+        scheduleNext();
+      }, delay);
+    }
+
+    function setPlaying(next) {
+      playing = next && isAnimated();
+      updateControlStyles();
+      scheduleNext();
+    }
+
+    function activateTexture(idx) {
+      activeIdx = idx;
+      currentFrame = 0;
+      hoverPixel = null;
+      panX = 0;
+      panY = 0;
+      isDragging = false;
+      const t = tex();
+      if (isUv(t)) {
+        buildZoomOptions(t);
+        showUvOverlay = Boolean(t.uvOverlayDataUrl);
+        uvToggle.checked = showUvOverlay;
+        applyBleed = t.bleed > 0;
+        bleedToggle.checked = applyBleed;
+      } else {
+        buildTileOptions(t);
+      }
+      buildSidePanel(t);
+      buildExportStrip(t);
+      statusEl.textContent = defaultStatus(t);
+      playing = isAnimated(t);
+      draw();
+      scheduleNext();
+    }
+
+    if (TEXTURES.length > 1) {
+      textureSelect.classList.remove("hidden");
+      TEXTURES.forEach((t, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        const tag = isUv(t) ? "UV" : (isAnimated(t) ? `${t.frames.length}f` : t.mode);
+        opt.textContent = `${t.name} (${tag})`;
+        textureSelect.appendChild(opt);
+      });
+      textureSelect.value = String(activeIdx);
+      textureSelect.addEventListener("change", () => activateTexture(Number(textureSelect.value)));
+    }
+
+    playBtn.addEventListener("click", () => setPlaying(!playing));
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      const t = tex();
+      if (!isAnimated(t)) return;
+      setPlaying(false);
+      currentFrame = (currentFrame - 1 + t.frames.length) % t.frames.length;
+      draw();
+    });
+    document.getElementById("next-btn").addEventListener("click", () => {
+      const t = tex();
+      if (!isAnimated(t)) return;
+      setPlaying(false);
+      currentFrame = (currentFrame + 1) % t.frames.length;
+      draw();
+    });
+
+    document.querySelectorAll(".speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        speed = Number(btn.dataset.speed);
+        updateControlStyles();
+        if (playing) scheduleNext();
+      });
+    });
+
+    offsetBtn.addEventListener("click", () => {
+      const t = tex();
+      if (isUv(t)) return;
+      if (panX !== 0 || panY !== 0) {
+        panX = 0;
+        panY = 0;
+      } else {
+        panX = t.mode === "seamless_y" ? 0 : Math.floor(t.width / 2);
+        panY = t.mode === "seamless_x" ? 0 : Math.floor(t.height / 2);
+      }
+      draw();
+    });
+
+    seamsToggle.addEventListener("change", () => {
+      showSeams = seamsToggle.checked;
+      draw();
+    });
+    uvToggle.addEventListener("change", () => {
+      showUvOverlay = uvToggle.checked;
+      draw();
+    });
+    bleedToggle.addEventListener("change", () => {
+      applyBleed = bleedToggle.checked;
+      draw();
+    });
+    gridToggle.addEventListener("change", () => {
+      showGrid = gridToggle.checked;
+      draw();
+    });
+
+    document.querySelectorAll(".bg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        bgMode = btn.dataset.bg;
+        draw();
+      });
+    });
+
+    mainCanvas.addEventListener("mousedown", (ev) => {
+      const t = tex();
+      if (isUv(t)) return;
+      isDragging = true;
+      dragStartClientX = ev.clientX;
+      dragStartClientY = ev.clientY;
+      dragStartPanX = panX;
+      dragStartPanY = panY;
+      updateControlStyles();
+    });
+    window.addEventListener("mouseup", () => {
+      if (isDragging) {
+        isDragging = false;
+        updateControlStyles();
+      }
+    });
+    mainCanvas.addEventListener("dblclick", () => {
+      const t = tex();
+      if (isUv(t)) return;
+      panX = 0;
+      panY = 0;
+      draw();
+    });
+    mainCanvas.addEventListener("mousemove", (ev) => {
+      const t = tex();
+      const rect = mainCanvas.getBoundingClientRect();
+      const scale = fitViewScale(t);
+      if (isDragging && !isUv(t)) {
+        const dx = Math.round((ev.clientX - dragStartClientX) / Math.max(1, scale));
+        const dy = Math.round((ev.clientY - dragStartClientY) / Math.max(1, scale));
+        panX = t.mode === "seamless_y" ? 0 : mod(dragStartPanX + dx, t.width);
+        panY = t.mode === "seamless_x" ? 0 : mod(dragStartPanY + dy, t.height);
+        draw();
+        return;
+      }
+      const rx = isUv(t) ? 1 : tileRep[0];
+      const ry = isUv(t) ? 1 : tileRep[1];
+      const x = Math.floor(((ev.clientX - rect.left) / rect.width) * (t.width * rx));
+      const y = Math.floor(((ev.clientY - rect.top) / rect.height) * (t.height * ry));
+      if (x < 0 || x >= t.width * rx || y < 0 || y >= t.height * ry) return;
+      hoverPixel = { x, y };
+      draw();
+    });
+    mainCanvas.addEventListener("mouseleave", () => {
+      hoverPixel = null;
+      draw();
+    });
+
+    primaryDlBtn.addEventListener("click", async () => {
+      const t = tex();
+      if (TEXTURES.length > 1) {
+        await downloadZip(true);
+      } else if (isAnimated(t)) {
+        await downloadZip(false);
+      } else {
+        const bytes = await canvasToPngBytes(renderFrameCanvas(t, 0, 1, isUv(t), false));
+        downloadBytes(bytes, `${t.name}.png`, "image/png");
+        flashStatus(`Saved ${t.name}.png`);
+      }
+    });
+
+    function frameFileName(t, idx) {
+      const digits = Math.max(2, String(t.frames.length).length);
+      return `${t.name}_${String(idx + 1).padStart(digits, "0")}.png`;
+    }
+
+    function downloadBytes(bytes, filename, mime) {
+      const blob = new Blob([bytes], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function canvasToPngBytes(canvas) {
+      return new Promise((resolve) => {
+        canvas.toBlob(async (blob) => {
+          resolve(new Uint8Array(await blob.arrayBuffer()));
+        }, "image/png");
+      });
+    }
+
+    function renderFrameCanvas(t, frameIdx, scale, withBleed, withOverlay) {
+      const c = document.createElement("canvas");
+      c.width = t.width * scale;
+      c.height = t.height * scale;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, c.width, c.height);
+      const cells = getEffectiveCells(t, frameIdx, Boolean(withBleed && isUv(t)));
+      drawCellsOnto(ctx, t.width, t.height, cells, 0, 0, scale, 1, 1, 0, 0);
+      if (withOverlay && t.uvOverlayDataUrl) {
+        const ovImg = getUvOverlayImage(t);
+        if (ovImg && ovImg.complete && ovImg.naturalWidth > 0) {
+          ctx.drawImage(ovImg, 0, 0, c.width, c.height);
+        }
+      }
+      return c;
+    }
+
+    function renderTiledCanvas(t, frameIdx, rx, ry, scale) {
+      const c = document.createElement("canvas");
+      c.width = t.width * rx * scale;
+      c.height = t.height * ry * scale;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, c.width, c.height);
+      const cells = getEffectiveCells(t, frameIdx, false);
+      drawCellsOnto(ctx, t.width, t.height, cells, 0, 0, scale, rx, ry, 0, 0);
+      return c;
+    }
+
+    function renderSheetCanvas(t) {
+      const c = document.createElement("canvas");
+      c.width = t.width * t.frames.length;
+      c.height = t.height;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      t.frames.forEach((f, i) => {
+        const cells = getEffectiveCells(t, i, isUv(t));
+        drawCellsOnto(ctx, t.width, t.height, cells, i * t.width, 0, 1, 1, 1, 0, 0);
+      });
+      return c;
+    }
+
+    function buildGifPalette(t) {
+      const opaqueKeys = usedOpaquePalette(t);
+      const hexToIdx = new Map();
+      const rgb = [[0, 0, 0]];
+      const keyToIdx = {};
+      for (const k of Object.keys(t.palette)) {
+        if (!t.palette[k]) keyToIdx[k] = 0;
+      }
+      for (const k of opaqueKeys) {
+        const hex = t.palette[k].toLowerCase().slice(0, 7);
+        if (!hexToIdx.has(hex)) {
+          hexToIdx.set(hex, rgb.length);
+          rgb.push([
+            parseInt(hex.slice(1, 3), 16),
+            parseInt(hex.slice(3, 5), 16),
+            parseInt(hex.slice(5, 7), 16),
+          ]);
+        }
+        keyToIdx[k] = hexToIdx.get(hex);
+      }
+      const gctBits = Math.max(2, Math.ceil(Math.log2(Math.max(2, rgb.length))));
+      const gctSize = 1 << gctBits;
+      while (rgb.length < gctSize) rgb.push([0, 0, 0]);
+      return { hexToIdx, keyToIdx, rgb, gctBits, gctSize };
+    }
+
+    function lzwEncodeGif(indices, minCodeSize) {
+      const clearCode = 1 << minCodeSize;
+      const eoiCode = clearCode + 1;
+      let codeSize = minCodeSize + 1;
+      let nextCode = eoiCode + 1;
+      let maxCode = (1 << codeSize) - 1;
+      let dict = new Map();
+      const out = [];
+      let bitBuf = 0;
+      let bitCount = 0;
+      function emit(code) {
+        bitBuf |= code << bitCount;
+        bitCount += codeSize;
+        while (bitCount >= 8) {
+          out.push(bitBuf & 0xff);
+          bitBuf >>>= 8;
+          bitCount -= 8;
+        }
+      }
+      emit(clearCode);
+      if (indices.length > 0) {
+        let prefix = indices[0];
+        for (let i = 1; i < indices.length; i++) {
+          const p = indices[i];
+          const key = (prefix << 8) | p;
+          const found = dict.get(key);
+          if (found !== undefined) {
+            prefix = found;
+          } else {
+            emit(prefix);
+            if (nextCode < 4096) {
+              dict.set(key, nextCode++);
+              if (nextCode > maxCode + 1 && codeSize < 12) {
+                codeSize++;
+                maxCode = (1 << codeSize) - 1;
+              }
+            } else {
+              emit(clearCode);
+              dict = new Map();
+              codeSize = minCodeSize + 1;
+              nextCode = eoiCode + 1;
+              maxCode = (1 << codeSize) - 1;
+            }
+            prefix = p;
+          }
+        }
+        emit(prefix);
+      }
+      emit(eoiCode);
+      if (bitCount > 0) out.push(bitBuf & 0xff);
+      return out;
+    }
+
+    function encodeGif89a(t, scale, speedMult) {
+      const { hexToIdx, rgb, gctBits, gctSize } = buildGifPalette(t);
+      const w = t.width * scale;
+      const h = t.height * scale;
+      const bytes = [];
+      const pushStr = (str) => { for (let i = 0; i < str.length; i++) bytes.push(str.charCodeAt(i)); };
+      const pushU16 = (v) => { bytes.push(v & 0xff, (v >>> 8) & 0xff); };
+      pushStr("GIF89a");
+      pushU16(w);
+      pushU16(h);
+      bytes.push(0xf0 | (gctBits - 1), 0x00, 0x00);
+      for (let i = 0; i < gctSize; i++) bytes.push(rgb[i][0], rgb[i][1], rgb[i][2]);
+      if (t.frames.length > 1) {
+        const loop = t.loop ?? 0;
+        bytes.push(0x21, 0xff, 0x0b);
+        pushStr("NETSCAPE2.0");
+        bytes.push(0x03, 0x01);
+        pushU16(loop);
+        bytes.push(0x00);
+      }
+      const minCodeSize = gctBits;
+      t.frames.forEach((f, fi) => {
+        const cells = getEffectiveCells(t, fi, isUv(t));
+        const delayCs = Math.max(1, Math.round(f.duration_ms / speedMult / 10));
+        bytes.push(0x21, 0xf9, 0x04, 0x09);
+        pushU16(delayCs);
+        bytes.push(0x00, 0x00, 0x2c);
+        pushU16(0);
+        pushU16(0);
+        pushU16(w);
+        pushU16(h);
+        bytes.push(0x00);
+        const indices = new Uint8Array(w * h);
+        for (let y = 0; y < t.height; y++) {
+          for (let x = 0; x < t.width; x++) {
+            const hx = cells[y * t.width + x].hex;
+            const idx = hx ? (hexToIdx.get(hx.toLowerCase().slice(0, 7)) ?? 0) : 0;
+            for (let sy = 0; sy < scale; sy++) {
+              const rowOff = (y * scale + sy) * w + x * scale;
+              for (let sx = 0; sx < scale; sx++) indices[rowOff + sx] = idx;
+            }
+          }
+        }
+        const lzw = lzwEncodeGif(indices, minCodeSize);
+        bytes.push(minCodeSize);
+        for (let pos = 0; pos < lzw.length; pos += 255) {
+          const chunkLen = Math.min(255, lzw.length - pos);
+          bytes.push(chunkLen);
+          for (let j = 0; j < chunkLen; j++) bytes.push(lzw[pos + j]);
+        }
+        bytes.push(0x00);
+      });
+      bytes.push(0x3b);
+      return new Uint8Array(bytes);
+    }
+
+    const CRC_TABLE = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[i] = c >>> 0;
+    }
+
+    function crc32(data) {
+      let c = 0xffffffff;
+      for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZip(entries) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const central = [];
+      let offset = 0;
+      const u16 = (arr, pos, v) => { arr[pos] = v & 0xff; arr[pos + 1] = (v >>> 8) & 0xff; };
+      const u32 = (arr, pos, v) => {
+        arr[pos] = v & 0xff;
+        arr[pos + 1] = (v >>> 8) & 0xff;
+        arr[pos + 2] = (v >>> 16) & 0xff;
+        arr[pos + 3] = (v >>> 24) & 0xff;
+      };
+      for (const { name, data } of entries) {
+        const nameBytes = enc.encode(name);
+        const crc = crc32(data);
+        const size = data.length;
+        const lh = new Uint8Array(30 + nameBytes.length);
+        u32(lh, 0, 0x04034b50);
+        u16(lh, 4, 20);
+        u16(lh, 6, 0x0800);
+        u32(lh, 14, crc);
+        u32(lh, 18, size);
+        u32(lh, 22, size);
+        u16(lh, 26, nameBytes.length);
+        lh.set(nameBytes, 30);
+        chunks.push(lh, data);
+        const cd = new Uint8Array(46 + nameBytes.length);
+        u32(cd, 0, 0x02014b50);
+        u16(cd, 4, 20);
+        u16(cd, 6, 20);
+        u16(cd, 8, 0x0800);
+        u32(cd, 16, crc);
+        u32(cd, 20, size);
+        u32(cd, 24, size);
+        u16(cd, 28, nameBytes.length);
+        u32(cd, 42, offset);
+        cd.set(nameBytes, 46);
+        central.push(cd);
+        offset += lh.length + size;
+      }
+      const cdSize = central.reduce((sum, a) => sum + a.length, 0);
+      const eocd = new Uint8Array(22);
+      u32(eocd, 0, 0x06054b50);
+      u16(eocd, 8, entries.length);
+      u16(eocd, 10, entries.length);
+      u32(eocd, 12, cdSize);
+      u32(eocd, 16, offset);
+      const out = new Uint8Array(offset + cdSize + eocd.length);
+      let pos = 0;
+      for (const ch of chunks) { out.set(ch, pos); pos += ch.length; }
+      for (const ch of central) { out.set(ch, pos); pos += ch.length; }
+      out.set(eocd, pos);
+      return out;
+    }
+
+    function buildMetaJson(t) {
+      const colorsUsed = usedOpaquePalette(t).map((k) => t.palette[k]).sort();
+      return JSON.stringify({
+        name: t.name,
+        size: [t.width, t.height],
+        mode: t.mode,
+        tile: t.tile,
+        bleed: t.bleed,
+        palette: { name: t.paletteName || null, colorsUsed, map: t.palette },
+        frameCount: t.frames.length,
+        totalDurationMs: totalDuration(t),
+        loop: t.loop ?? 0,
+        seams: t.seamInfo || null,
+        uvCoveragePct: t.uvCoveragePct ?? null,
+        frames: t.frames.map((f, i) => ({
+          index: i + 1,
+          name: f.name,
+          file: isAnimated(t) ? `frames/${frameFileName(t, i)}` : `${t.name}.png`,
+          x: i * t.width,
+          y: 0,
+          w: t.width,
+          h: t.height,
+          duration_ms: f.duration_ms,
+        })),
+      }, null, 2) + "\n";
+    }
+
+    async function collectTextureZipEntries(t, prefix) {
+      const enc = new TextEncoder();
+      const entries = [];
+      const es = exportScale(t);
+      if (isAnimated(t)) {
+        for (let i = 0; i < t.frames.length; i++) {
+          entries.push({
+            name: `${prefix}frames/${frameFileName(t, i)}`,
+            data: await canvasToPngBytes(renderFrameCanvas(t, i, 1, isUv(t), false)),
+          });
+        }
+        entries.push({ name: `${prefix}${t.name}_sheet.png`, data: await canvasToPngBytes(renderSheetCanvas(t)) });
+        entries.push({ name: `${prefix}${t.name}.gif`, data: encodeGif89a(t, 1, 1) });
+        entries.push({ name: `${prefix}${t.name}_${es}x.gif`, data: encodeGif89a(t, es, 1) });
+        if (!isUv(t)) {
+          const tr = t.mode === "seamless_x" ? [3, 1] : (t.mode === "seamless_y" ? [1, 3] : [3, 3]);
+          entries.push({ name: `${prefix}${t.name}_tiled_${tr[0]}x${tr[1]}.png`, data: await canvasToPngBytes(renderTiledCanvas(t, 0, tr[0], tr[1], 1)) });
+        }
+      } else {
+        entries.push({ name: `${prefix}${t.name}.png`, data: await canvasToPngBytes(renderFrameCanvas(t, 0, 1, isUv(t), false)) });
+        entries.push({ name: `${prefix}${t.name}_${es}x.png`, data: await canvasToPngBytes(renderFrameCanvas(t, 0, es, isUv(t), false)) });
+        if (isUv(t)) {
+          if (t.bleed > 0) {
+            entries.push({ name: `${prefix}${t.name}_raw.png`, data: await canvasToPngBytes(renderFrameCanvas(t, 0, 1, false, false)) });
+          }
+          if (t.uvOverlayDataUrl) {
+            entries.push({ name: `${prefix}${t.name}_uv_overlay.png`, data: await canvasToPngBytes(renderFrameCanvas(t, 0, 1, false, true)) });
+          }
+        } else {
+          const tr = t.mode === "seamless_x" ? [3, 1] : (t.mode === "seamless_y" ? [1, 3] : [3, 3]);
+          entries.push({ name: `${prefix}${t.name}_tiled_${tr[0]}x${tr[1]}.png`, data: await canvasToPngBytes(renderTiledCanvas(t, 0, tr[0], tr[1], 1)) });
+        }
+      }
+      entries.push({ name: `${prefix}${t.name}.json`, data: enc.encode(buildMetaJson(t)) });
+      entries.push({ name: `${prefix}${t.name}.pxt`, data: enc.encode(t.pxtSource) });
+      return entries;
+    }
+
+    async function downloadZip(allTextures) {
+      statusEl.textContent = "Building ZIP…";
+      let entries = [];
+      let filename;
+      if (allTextures) {
+        for (const t of TEXTURES) {
+          entries = entries.concat(await collectTextureZipEntries(t, `${t.name}/`));
+        }
+        filename = "all_textures_bundle.zip";
+      } else {
+        const t = tex();
+        entries = await collectTextureZipEntries(t, "");
+        filename = `${t.name}_bundle.zip`;
+      }
+      const zipBytes = buildZip(entries);
+      downloadBytes(zipBytes, filename, "application/zip");
+      flashStatus(`Saved ${filename} (${entries.length} files)`);
+    }
+
+    window.addEventListener("themechange", draw);
+    activateTexture(activeIdx);
+  </script>
+</body>
+</html>

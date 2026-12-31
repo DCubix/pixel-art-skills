@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --pa-bg: #f8fafc;
+      --pa-fg: #0f172a;
+      --pa-muted: #64748b;
+      --pa-card: #ffffff;
+      --pa-border: #cbd5e1;
+      --pa-card-border: #e2e8f0;
+      --pa-primary: #2563eb;
+      --pa-primary-fg: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --pa-bg: #0f172a;
+        --pa-fg: #e2e8f0;
+        --pa-muted: #94a3b8;
+        --pa-card: #1e293b;
+        --pa-border: #334155;
+        --pa-card-border: #1e293b;
+        --pa-primary: #3b82f6;
+        --pa-primary-fg: #ffffff;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; border: 0 solid var(--border, var(--pa-border)); }
+    html { color-scheme: light dark; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.4; }
+    body { margin: 0; color: var(--foreground, var(--pa-fg)); }
+    html.standalone-theme body { background-color: var(--background, var(--pa-bg)); padding: 12px 16px; max-width: 960px; margin: 0 auto; }
+    button, select, input { font: inherit; color: inherit; }
+    button { background: transparent; cursor: pointer; margin: 0; }
+    select { background: var(--card, var(--pa-card)); color: var(--foreground, var(--pa-fg)); }
+    input[type="checkbox"], input[type="range"] { margin: 0; }
+    canvas.pixelated { image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; image-rendering: pixelated; }
+    canvas#gl-canvas { touch-action: none; cursor: grab; }
+    canvas#gl-canvas:active { cursor: grabbing; }
+    .hidden { display: none; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .top-1 { top: 0.25rem; }
+    .left-1\.5 { left: 0.375rem; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-x-2 { column-gap: 0.5rem; }
+    .gap-y-0\.5 { row-gap: 0.125rem; }
+    .gap-y-1 { row-gap: 0.25rem; }
+    .space-y-1\.5 > :not(:first-child) { margin-top: 0.375rem; }
+    .space-y-2 > :not(:first-child) { margin-top: 0.5rem; }
+    .m-0 { margin: 0; }
+    .mr-1 { margin-right: 0.25rem; }
+    .p-0 { padding: 0; }
+    .p-1 { padding: 0.25rem; }
+    .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .w-\[272px\] { width: 272px; }
+    .h-\[272px\] { height: 272px; }
+    .w-\[274px\] { width: 274px; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[46px\] { min-width: 46px; }
+    .max-w-\[100px\] { max-width: 100px; }
+    .max-w-\[160px\] { max-width: 160px; }
+    .border { border-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-l { border-left-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-sm { border-radius: 0.125rem; }
+    .border-\[var\(--border\)\] { border-color: var(--border, var(--pa-border)); }
+    .border-\[var\(--card-border\)\] { border-color: var(--card-border, var(--pa-card-border)); }
+    .bg-transparent { background-color: transparent; }
+    .bg-\[var\(--card\)\] { background-color: var(--card, var(--pa-card)); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary, var(--pa-primary)); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground, var(--pa-fg)); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground, var(--pa-muted)); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground, var(--pa-primary-fg)); }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary, var(--pa-primary)); }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .font-medium { font-weight: 500; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .overflow-hidden { overflow: hidden; }
+    .opacity-60 { opacity: 0.6; }
+    .hover\:opacity-80:hover { opacity: 0.8; }
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .active\:opacity-80:active { opacity: 0.8; }
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .pointer-events-none { pointer-events: none; }
+    .transition-colors { transition-property: color, background-color, border-color; transition-duration: 150ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-opacity { transition-property: opacity; transition-duration: 150ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-start { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- Top compact control bar -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+        <select id="model-select" aria-label="Select model"
+          class="hidden px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono max-w-[160px]"></select>
+
+        <div id="anim-controls" class="hidden flex-wrap items-center gap-1">
+          <select id="clip-select" aria-label="Select animation clip"
+            class="px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono max-w-[100px]"></select>
+          <div class="inline-flex items-center rounded border border-[var(--border)] overflow-hidden">
+            <button id="play-btn" type="button" class="px-2 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium min-w-[46px]">Pause</button>
+          </div>
+          <div class="inline-flex items-center rounded border border-[var(--border)] overflow-hidden" role="group" aria-label="Speed">
+            <button type="button" data-speed="0.5" class="speed-btn px-1.5 py-1 font-mono transition-colors">0.5×</button>
+            <button type="button" data-speed="1" class="speed-btn px-1.5 py-1 font-mono border-l border-[var(--border)] transition-colors">1×</button>
+            <button type="button" data-speed="1.5" class="speed-btn px-1.5 py-1 font-mono border-l border-[var(--border)] transition-colors">1.5×</button>
+          </div>
+        </div>
+
+        <div id="style-controls" class="inline-flex items-center rounded border border-[var(--border)] overflow-hidden" role="group" aria-label="Shading">
+          <button type="button" data-style="shaded" class="style-btn px-1.5 py-1 transition-colors">Shaded</button>
+          <button type="button" data-style="unlit" class="style-btn px-1.5 py-1 border-l border-[var(--border)] transition-colors">Unlit</button>
+          <button type="button" data-style="toon" class="style-btn px-1.5 py-1 border-l border-[var(--border)] transition-colors">Toon</button>
+        </div>
+
+        <div id="bg-controls" class="inline-flex items-center rounded border border-[var(--border)] overflow-hidden" role="group" aria-label="Background">
+          <button type="button" data-bg="dark" class="bg-btn px-1.5 py-1 transition-colors">Dark</button>
+          <button type="button" data-bg="studio" class="bg-btn px-1.5 py-1 border-l border-[var(--border)] transition-colors">Studio</button>
+          <button type="button" data-bg="light" class="bg-btn px-1.5 py-1 border-l border-[var(--border)] transition-colors">Light</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--muted-foreground)] px-0.5">
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="outline-toggle" type="checkbox" class="accent-[var(--primary)]" /><span>Outline</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="spin-toggle" type="checkbox" class="accent-[var(--primary)]" /><span>Spin</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="wire-toggle" type="checkbox" class="accent-[var(--primary)]" /><span>Wire</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="pixel-toggle" type="checkbox" class="accent-[var(--primary)]" /><span>Pixel</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="grid-toggle" type="checkbox" class="accent-[var(--primary)]" /><span>Grid</span></label>
+        </div>
+      </div>
+
+      <button id="primary-dl-btn" type="button"
+        class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 active:opacity-80 transition-opacity whitespace-nowrap">
+        Download GLB
+      </button>
+    </div>
+
+    <!-- Main workspace row -->
+    <div class="flex flex-col sm:flex-row sm:items-start gap-3 min-w-0">
+      <!-- 3D Viewport -->
+      <div class="flex flex-col items-start gap-1 shrink-0">
+        <div class="relative inline-flex items-center justify-center rounded border border-[var(--border)] bg-[var(--card)] overflow-hidden" style="width: 274px; height: 274px;">
+          <canvas id="gl-canvas" width="272" height="272" class="block w-[272px] h-[272px]"></canvas>
+          <span id="renderer-badge" class="pointer-events-none absolute top-1 left-1.5 text-xs font-mono opacity-60"></span>
+        </div>
+        <div id="scrubber-row" class="hidden w-[274px] items-center gap-2 text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+          <input id="anim-scrubber" type="range" min="0" max="1" step="0.01" value="0" class="flex-1 accent-[var(--primary)] min-w-0" />
+          <span id="anim-time">0.00s</span>
+        </div>
+      </div>
+
+      <!-- Right Inspector Panel -->
+      <div class="flex-1 min-w-0 space-y-2">
+        <!-- Camera presets -->
+        <div class="flex flex-wrap items-center gap-1 text-xs">
+          <span class="text-[var(--muted-foreground)] mr-1">View</span>
+          <button type="button" data-cam="hero" class="cam-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">3/4</button>
+          <button type="button" data-cam="front" class="cam-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Front</button>
+          <button type="button" data-cam="side" class="cam-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Side</button>
+          <button type="button" data-cam="back" class="cam-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Back</button>
+          <button type="button" data-cam="top" class="cam-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Top</button>
+        </div>
+
+        <!-- UV Atlas Preview + Stats + Swatches -->
+        <div class="flex items-start gap-2.5 min-w-0">
+          <div class="flex flex-col items-start gap-1 shrink-0">
+            <div class="p-1 rounded border border-[var(--border)] bg-[var(--card)]">
+              <canvas id="atlas-canvas" width="116" height="116" class="pixelated block"></canvas>
+            </div>
+            <label class="inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+              <input id="atlas-uv-toggle" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>UV boxes</span>
+            </label>
+          </div>
+          <div class="flex-1 min-w-0 space-y-1.5 text-xs">
+            <div id="stats-grid" class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono tabular-nums"></div>
+            <div class="pt-1 border-t border-[var(--card-border)]">
+              <div id="swatch-strip" class="flex flex-wrap gap-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[var(--card-border)] text-xs">
+          <div class="flex flex-wrap items-center gap-1">
+            <button id="exp-glb" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">GLB</button>
+            <button id="exp-obj" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">OBJ+MTL</button>
+            <button id="exp-bb" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Blockbench</button>
+            <button id="exp-atlas" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Atlas</button>
+            <button id="exp-snap" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Snapshot</button>
+            <button id="exp-zip" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">ZIP</button>
+            <button id="exp-all-zip" type="button" class="hidden px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">All (.zip)</button>
+          </div>
+          <span id="status-msg" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (!getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim()) {
+      document.documentElement.classList.add("standalone-theme");
+    }
+    const APP_DATA = __MODELS_DATA_JSON__;
+
+    const MODELS = APP_DATA.models;
+    let activeIdx = Math.max(0, Math.min(APP_DATA.activeIndex || 0, MODELS.length - 1));
+    let activeClipIdx = 0;
+    let playing = true;
+    let speed = 1;
+    let animTime = 0;
+    let lastFrameMs = 0;
+
+    let styleMode = "shaded";
+    let bgMode = "dark";
+    let showOutline = false;
+    let autoSpin = true;
+    let showWire = false;
+    let pixelMode = false;
+    let showGrid = true;
+    let showAtlasUv = true;
+
+    let camYaw = 35;
+    let camPitch = 18;
+    let camZoom = 1.18;
+    let camPanX = 0;
+    let camPanY = 0;
+
+    let dragging = false;
+    let dragPan = false;
+    let lastX = 0;
+    let lastY = 0;
+    let statusTimer = null;
+
+    const canvas = document.getElementById("gl-canvas");
+    const atlasCanvas = document.getElementById("atlas-canvas");
+    const atlasCtx = atlasCanvas.getContext("2d");
+    const modelSelect = document.getElementById("model-select");
+    const animControls = document.getElementById("anim-controls");
+    const clipSelect = document.getElementById("clip-select");
+    const playBtn = document.getElementById("play-btn");
+    const scrubberRow = document.getElementById("scrubber-row");
+    const animScrubber = document.getElementById("anim-scrubber");
+    const animTimeEl = document.getElementById("anim-time");
+    const outlineToggle = document.getElementById("outline-toggle");
+    const spinToggle = document.getElementById("spin-toggle");
+    const wireToggle = document.getElementById("wire-toggle");
+    const pixelToggle = document.getElementById("pixel-toggle");
+    const gridToggle = document.getElementById("grid-toggle");
+    const atlasUvToggle = document.getElementById("atlas-uv-toggle");
+    const statsGrid = document.getElementById("stats-grid");
+    const swatchStrip = document.getElementById("swatch-strip");
+    const statusEl = document.getElementById("status-msg");
+    const badgeEl = document.getElementById("renderer-badge");
+    const expAllBtn = document.getElementById("exp-all-zip");
+
+    let gl = null;
+    let useWebGL = false;
+    let programs = {};
+    let dummyTex = null;
+    let uploadedCache = new Map();
+    let atlasImgCache = new Map();
+    let ctx2d = null;
+
+    function mdl() { return MODELS[activeIdx]; }
+    function clip() {
+      const m = mdl();
+      return (m.animations && m.animations.length > 0) ? m.animations[Math.min(activeClipIdx, m.animations.length - 1)] : null;
+    }
+
+    function flashStatus(msg) {
+      statusEl.textContent = msg;
+      if (statusTimer) clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => { statusEl.textContent = ""; }, 2600);
+    }
+
+    function hexToRgb01(hex) {
+      const h = (hex || "#140c1c").replace("#", "");
+      return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+    }
+
+    function srgbToLin(c) {
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    function getBgRgb() {
+      if (bgMode === "light") return [0.91, 0.93, 0.95, 1.0];
+      if (bgMode === "studio") return [0.27, 0.30, 0.36, 1.0];
+      let isLight = document.documentElement.classList.contains("light");
+      if (!isLight) {
+        const bg = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
+        const m = bg.match(/^#([0-9a-f]{6})$/i);
+        if (m) {
+          const v = m[1];
+          const lum = 0.299 * parseInt(v.slice(0, 2), 16) + 0.587 * parseInt(v.slice(2, 4), 16) + 0.114 * parseInt(v.slice(4, 6), 16);
+          isLight = lum > 140;
+        } else if (window.matchMedia) {
+          isLight = !window.matchMedia("(prefers-color-scheme: dark)").matches;
+        }
+      }
+      return isLight ? [0.16, 0.18, 0.23, 1.0] : [0.11, 0.13, 0.17, 1.0];
+    }
+
+    function styleInt() {
+      return styleMode === "unlit" ? 1 : (styleMode === "toon" ? 2 : 0);
+    }
+
+    function mat4Ident() {
+      return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+    }
+    function mat4Mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        const bc = c * 4;
+        const b0 = b[bc], b1 = b[bc+1], b2 = b[bc+2], b3 = b[bc+3];
+        o[bc]   = a[0]*b0 + a[4]*b1 + a[8]*b2  + a[12]*b3;
+        o[bc+1] = a[1]*b0 + a[5]*b1 + a[9]*b2  + a[13]*b3;
+        o[bc+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+        o[bc+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+      }
+      return o;
+    }
+    function mat4FromTRS(t, q, s) {
+      const x=q[0], y=q[1], z=q[2], w=q[3];
+      const x2=x+x, y2=y+y, z2=z+z;
+      const xx=x*x2, xy=x*y2, xz=x*z2, yy=y*y2, yz=y*z2, zz=z*z2;
+      const wx=w*x2, wy=w*y2, wz=w*z2;
+      return new Float32Array([
+        (1-(yy+zz))*s[0], (xy+wz)*s[0], (xz-wy)*s[0], 0,
+        (xy-wz)*s[1], (1-(xx+zz))*s[1], (yz+wx)*s[1], 0,
+        (xz+wy)*s[2], (yz-wx)*s[2], (1-(xx+yy))*s[2], 0,
+        t[0], t[1], t[2], 1,
+      ]);
+    }
+    function mat3Normal(m) {
+      const a00=m[0], a10=m[1], a20=m[2], a01=m[4], a11=m[5], a21=m[6], a02=m[8], a12=m[9], a22=m[10];
+      const b01 = a22*a11 - a12*a21, b11 = -a22*a01 + a02*a21, b21 = a12*a01 - a02*a11;
+      const det = a00*b01 + a10*b11 + a20*b21;
+      if (Math.abs(det) < 1e-12) return new Float32Array([1,0,0, 0,1,0, 0,0,1]);
+      const inv = 1 / det;
+      return new Float32Array([
+        b01*inv, b11*inv, b21*inv,
+        (-a22*a10 + a12*a20)*inv, (a22*a00 - a02*a20)*inv, (-a12*a00 + a02*a10)*inv,
+        (a21*a10 - a11*a20)*inv, (-a21*a00 + a01*a20)*inv, (a11*a00 - a01*a10)*inv,
+      ]);
+    }
+    function mat4Perspective(fovDeg, aspect, near, far) {
+      const f = 1 / Math.tan(fovDeg * Math.PI / 360);
+      const nf = 1 / (near - far);
+      return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+    }
+    function vNorm(a) {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0]/l, a[1]/l, a[2]/l];
+    }
+    function vCross(a, b) {
+      return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    }
+    function vDot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+    function mat4LookAt(eye, target, up) {
+      const f = vNorm([target[0]-eye[0], target[1]-eye[1], target[2]-eye[2]]);
+      const s = vNorm(vCross(f, up));
+      const u = vCross(s, f);
+      return new Float32Array([
+        s[0], u[0], -f[0], 0,
+        s[1], u[1], -f[1], 0,
+        s[2], u[2], -f[2], 0,
+        -vDot(s, eye), -vDot(u, eye), vDot(f, eye), 1,
+      ]);
+    }
+    function eulerToQuat(rx, ry, rz) {
+      const hx=rx*Math.PI/360, hy=ry*Math.PI/360, hz=rz*Math.PI/360;
+      const qx=[Math.sin(hx),0,0,Math.cos(hx)], qy=[0,Math.sin(hy),0,Math.cos(hy)], qz=[0,0,Math.sin(hz),Math.cos(hz)];
+      const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1], a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0], a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3], a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+      return qm(qz, qm(qy, qx));
+    }
+    function qSlerp(q0, q1, t) {
+      let dot = q0[0]*q1[0]+q0[1]*q1[1]+q0[2]*q1[2]+q0[3]*q1[3];
+      let x1=q1[0], y1=q1[1], z1=q1[2], w1=q1[3];
+      if (dot < 0) { dot=-dot; x1=-x1; y1=-y1; z1=-z1; w1=-w1; }
+      if (dot > 0.9995) {
+        const l = Math.hypot(q0[0]+(x1-q0[0])*t, q0[1]+(y1-q0[1])*t, q0[2]+(z1-q0[2])*t, q0[3]+(w1-q0[3])*t) || 1;
+        return [(q0[0]+(x1-q0[0])*t)/l, (q0[1]+(y1-q0[1])*t)/l, (q0[2]+(z1-q0[2])*t)/l, (q0[3]+(w1-q0[3])*t)/l];
+      }
+      const th0 = Math.acos(Math.max(-1, Math.min(1, dot)));
+      const th = th0 * t, s0 = Math.sin(th0 - th) / Math.sin(th0), s1 = Math.sin(th) / Math.sin(th0);
+      return [q0[0]*s0+x1*s1, q0[1]*s0+y1*s1, q0[2]*s0+z1*s1, q0[3]*s0+w1*s1];
+    }
+
+    function evaluatePose(m, anim, t) {
+      const localT = {}, localQ = {}, localS = {};
+      const byId = {};
+      for (const n of m.nodes) {
+        byId[n.id] = n;
+        localT[n.id] = n.localT.slice();
+        localQ[n.id] = eulerToQuat(n.restRot[0], n.restRot[1], n.restRot[2]);
+        localS[n.id] = [1, 1, 1];
+      }
+      if (anim) {
+        const dur = Math.max(0.01, anim.duration);
+        const te = anim.loop ? (t % dur) : Math.max(0, Math.min(t, dur));
+        for (const tr of anim.tracks) {
+          const ts = tr.times, vs = tr.values;
+          const stride = tr.path === "rotation" ? 4 : 3;
+          let idx = 0;
+          if (te >= ts[ts.length - 1]) {
+            idx = ts.length - 1;
+            const off = idx * stride;
+            if (tr.path === "rotation") localQ[tr.node] = vs.slice(off, off + 4);
+            else if (tr.path === "position") localT[tr.node] = vs.slice(off, off + 3);
+            else localS[tr.node] = vs.slice(off, off + 3);
+          } else if (te <= ts[0]) {
+            if (tr.path === "rotation") localQ[tr.node] = vs.slice(0, 4);
+            else if (tr.path === "position") localT[tr.node] = vs.slice(0, 3);
+            else localS[tr.node] = vs.slice(0, 3);
+          } else {
+            for (let i = 0; i < ts.length - 1; i++) {
+              if (te >= ts[i] && te <= ts[i + 1]) {
+                const u = (tr.interp === "STEP" || Math.abs(ts[i+1]-ts[i]) < 1e-6) ? 0 : (te - ts[i]) / (ts[i+1] - ts[i]);
+                const o0 = i * stride, o1 = (i + 1) * stride;
+                if (tr.path === "rotation") localQ[tr.node] = qSlerp(vs.slice(o0, o0+4), vs.slice(o1, o1+4), u);
+                else {
+                  const arr = [vs[o0]+(vs[o1]-vs[o0])*u, vs[o0+1]+(vs[o1+1]-vs[o0+1])*u, vs[o0+2]+(vs[o1+2]-vs[o0+2])*u];
+                  if (tr.path === "position") localT[tr.node] = arr; else localS[tr.node] = arr;
+                }
+                break;
+              }
+            }
+          }
+        }
+      }
+      const world = {};
+      function visit(nid, pm) {
+        const lm = mat4FromTRS(localT[nid], localQ[nid], localS[nid]);
+        const wm = mat4Mul(pm, lm);
+        world[nid] = wm;
+        for (const cid of byId[nid].children) visit(cid, wm);
+      }
+      const idm = mat4Ident();
+      for (const r of m.roots) visit(r, idm);
+      return world;
+    }
+
+    const MAIN_VS = `attribute vec3 aPos; attribute vec3 aNorm; attribute vec2 aUv; uniform mat4 uModel; uniform mat4 uViewProj; uniform mat3 uNormalMat; varying vec3 vNorm; varying vec2 vUv; void main(){ vec4 wp = uModel * vec4(aPos,1.0); vNorm = normalize(uNormalMat * aNorm); vUv = aUv; gl_Position = uViewProj * wp; }`;
+    const MAIN_FS = `precision mediump float; uniform sampler2D uTex; uniform sampler2D uEmissiveTex; uniform float uHasEmissive; uniform float uAlphaMask; uniform int uStyle; uniform vec3 uKeyDir; varying vec3 vNorm; varying vec2 vUv; void main(){ vec4 tex = texture2D(uTex, vUv); if(uAlphaMask > 0.5 && tex.a < 0.5) discard; vec3 em = uHasEmissive > 0.5 ? texture2D(uEmissiveTex, vUv).rgb : vec3(0.0); float isEm = max(em.r, max(em.g, em.b)); vec3 n = normalize(vNorm); if(!gl_FrontFacing) n = -n; vec3 rgb = tex.rgb; if(isEm > 0.02){ rgb = max(rgb, em); } else if(uStyle == 0){ float ndl = max(dot(n, normalize(uKeyDir)), 0.0); float hemi = 0.5 + 0.5 * n.y; vec3 amb = mix(vec3(0.36,0.34,0.44), vec3(0.62,0.65,0.72), hemi); float rim = pow(max(0.0, 1.0 - abs(n.z)), 2.5) * 0.14; rgb = clamp(rgb * (amb * 0.78 + vec3(0.56,0.54,0.48)*ndl + vec3(0.18,0.22,0.28)*rim), 0.0, 1.0); } else if(uStyle == 2){ float ndl = dot(n, normalize(uKeyDir)); float band = ndl > 0.42 ? 1.06 : (ndl > 0.0 ? 0.80 : 0.56); rgb = clamp(rgb * band, 0.0, 1.0); } gl_FragColor = vec4(rgb, tex.a); }`;
+    const OUT_VS = `attribute vec3 aPos; attribute vec3 aOutlineNorm; uniform mat4 uMVP; uniform float uOutlineWidth; void main(){ gl_Position = uMVP * vec4(aPos + aOutlineNorm * uOutlineWidth, 1.0); }`;
+    const FLAT_VS = `attribute vec3 aPos; uniform mat4 uMVP; void main(){ gl_Position = uMVP * vec4(aPos, 1.0); }`;
+    const FLAT_FS = `precision mediump float; uniform vec4 uColor; void main(){ gl_FragColor = uColor; }`;
+
+    function compileProg(vsSrc, fsSrc) {
+      const sh = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      };
+      const p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      return p;
+    }
+
+    function initRenderer() {
+      try {
+        gl = canvas.getContext("webgl", { antialias: false, preserveDrawingBuffer: true, alpha: false });
+        if (gl) {
+          programs.main = compileProg(MAIN_VS, MAIN_FS);
+          programs.outline = compileProg(OUT_VS, FLAT_FS);
+          programs.flat = compileProg(FLAT_VS, FLAT_FS);
+          dummyTex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, dummyTex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          useWebGL = true;
+          badgeEl.textContent = "WebGL";
+          return;
+        }
+      } catch (e) {
+        useWebGL = false;
+      }
+      ctx2d = canvas.getContext("2d");
+      badgeEl.textContent = "2D";
+    }
+
+    function makeBuf(target, dataArr) {
+      const b = gl.createBuffer();
+      gl.bindBuffer(target, b);
+      gl.bufferData(target, dataArr, gl.STATIC_DRAW);
+      return b;
+    }
+
+    function loadGlTex(url) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([120,120,120,255]));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const img = new Image();
+      img.onload = () => {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        renderFrame();
+      };
+      img.src = url;
+      return tex;
+    }
+
+    function getUploaded(idx) {
+      if (uploadedCache.has(idx)) return uploadedCache.get(idx);
+      const m = MODELS[idx];
+      const atlasTex = loadGlTex(m.atlas.dataUrl);
+      const emTex = m.atlas.emissiveUrl ? loadGlTex(m.atlas.emissiveUrl) : null;
+      const batches = [];
+      for (const n of m.nodes) {
+        for (const p of n.prims) {
+          const edgeArr = [];
+          for (let i = 0; i < p.idx.length; i += 3) {
+            edgeArr.push(p.idx[i], p.idx[i+1], p.idx[i+1], p.idx[i+2], p.idx[i+2], p.idx[i]);
+          }
+          batches.push({
+            node: n.id,
+            alphaMask: p.alphaMask,
+            doubleSided: p.doubleSided,
+            noOutline: p.noOutline,
+            pos: makeBuf(gl.ARRAY_BUFFER, new Float32Array(p.pos)),
+            norm: makeBuf(gl.ARRAY_BUFFER, new Float32Array(p.norm)),
+            onorm: makeBuf(gl.ARRAY_BUFFER, new Float32Array(p.onorm)),
+            uv: makeBuf(gl.ARRAY_BUFFER, new Float32Array(p.uv)),
+            idx: makeBuf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(p.idx)),
+            idxCount: p.idx.length,
+            edge: makeBuf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(edgeArr)),
+            edgeCount: edgeArr.length,
+          });
+        }
+      }
+      const r = Math.max(8, m.bounds.radius * 1.45);
+      const c = m.bounds.center;
+      const gLines = [];
+      const gy = Math.min(-0.02, m.bounds.min[1] - 0.02);
+      const step = Math.max(2, Math.round(r / 4));
+      const gSpan = step * 4;
+      for (let k = -gSpan; k <= gSpan; k += step) {
+        gLines.push(c[0]+k, gy, c[2]-gSpan, c[0]+k, gy, c[2]+gSpan);
+        gLines.push(c[0]-gSpan, gy, c[2]+k, c[0]+gSpan, gy, c[2]+k);
+      }
+      const gridBuf = makeBuf(gl.ARRAY_BUFFER, new Float32Array(gLines));
+      const rx = Math.max(2, (m.bounds.max[0]-m.bounds.min[0])*0.48);
+      const rz = Math.max(2, (m.bounds.max[2]-m.bounds.min[2])*0.48);
+      const shFan = [c[0], gy+0.005, c[2]];
+      for (let i = 0; i <= 24; i++) {
+        const a = i * Math.PI * 2 / 24;
+        shFan.push(c[0]+Math.cos(a)*rx, gy+0.005, c[2]+Math.sin(a)*rz);
+      }
+      const shadowBuf = makeBuf(gl.ARRAY_BUFFER, new Float32Array(shFan));
+      const up = { atlasTex, emTex, batches, gridBuf, gridVerts: gLines.length/3, shadowBuf, shadowVerts: 26 };
+      uploadedCache.set(idx, up);
+      return up;
+    }
+
+    function applyCanvasResolution() {
+      const sz = pixelMode ? 136 : 272;
+      if (canvas.width !== sz || canvas.height !== sz) {
+        canvas.width = sz;
+        canvas.height = sz;
+      }
+      canvas.classList.toggle("pixelated", pixelMode);
+    }
+
+    function renderFrame() {
+      applyCanvasResolution();
+      const m = mdl();
+      const pose = evaluatePose(m, clip(), animTime);
+      const bg = getBgRgb();
+      const w = canvas.width, h = canvas.height;
+      const fov = 38;
+      const dist = (m.bounds.radius / Math.sin(fov * Math.PI / 360)) * camZoom;
+      const yr = camYaw * Math.PI / 180, pr = camPitch * Math.PI / 180;
+      const c = [m.bounds.center[0] + camPanX, m.bounds.center[1] + camPanY, m.bounds.center[2]];
+      const eye = [c[0] + dist*Math.cos(pr)*Math.sin(yr), c[1] + dist*Math.sin(pr), c[2] + dist*Math.cos(pr)*Math.cos(yr)];
+      const view = mat4LookAt(eye, c, [0, 1, 0]);
+      const proj = mat4Perspective(fov, w / h, Math.max(0.1, dist * 0.05), dist * 4 + 120);
+      const vp = mat4Mul(proj, view);
+
+      if (!useWebGL) {
+        renderFallback2D(m, pose, vp, bg);
+        return;
+      }
+
+      const up = getUploaded(activeIdx);
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(bg[0], bg[1], bg[2], 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+
+      const fp = programs.flat;
+      gl.useProgram(fp);
+      const fMvp = gl.getUniformLocation(fp, "uMVP");
+      const fCol = gl.getUniformLocation(fp, "uColor");
+      const fPos = gl.getAttribLocation(fp, "aPos");
+      gl.enableVertexAttribArray(fPos);
+      gl.disable(gl.CULL_FACE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniformMatrix4fv(fMvp, false, vp);
+
+      if (showGrid) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, up.gridBuf);
+        gl.vertexAttribPointer(fPos, 3, gl.FLOAT, false, 0, 0);
+        const gc = bgMode === "light" ? [0.45,0.5,0.58,0.38] : [0.55,0.62,0.74,0.22];
+        gl.uniform4f(fCol, gc[0], gc[1], gc[2], gc[3]);
+        gl.drawArrays(gl.LINES, 0, up.gridVerts);
+      }
+
+      gl.depthMask(false);
+      gl.bindBuffer(gl.ARRAY_BUFFER, up.shadowBuf);
+      gl.vertexAttribPointer(fPos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniform4f(fCol, 0.03, 0.04, 0.06, bgMode === "light" ? 0.16 : 0.32);
+      gl.drawArrays(gl.TRIANGLE_FAN, 0, up.shadowVerts);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      gl.disableVertexAttribArray(fPos);
+
+      if (showOutline) {
+        const op = programs.outline;
+        gl.useProgram(op);
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(gl.FRONT);
+        const oMvp = gl.getUniformLocation(op, "uMVP");
+        const oW = gl.getUniformLocation(op, "uOutlineWidth");
+        const oC = gl.getUniformLocation(op, "uColor");
+        const oPos = gl.getAttribLocation(op, "aPos");
+        const oNorm = gl.getAttribLocation(op, "aOutlineNorm");
+        const oc = hexToRgb01(m.outline.color);
+        gl.uniform4f(oC, oc[0], oc[1], oc[2], 1.0);
+        gl.uniform1f(oW, m.outline.width || 0.45);
+        gl.enableVertexAttribArray(oPos);
+        gl.enableVertexAttribArray(oNorm);
+        for (const b of up.batches) {
+          if (b.alphaMask || b.noOutline) continue;
+          const wm = pose[b.node];
+          gl.uniformMatrix4fv(oMvp, false, mat4Mul(vp, wm));
+          gl.bindBuffer(gl.ARRAY_BUFFER, b.pos);
+          gl.vertexAttribPointer(oPos, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, b.onorm);
+          gl.vertexAttribPointer(oNorm, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.idx);
+          gl.drawElements(gl.TRIANGLES, b.idxCount, gl.UNSIGNED_SHORT, 0);
+        }
+        gl.disableVertexAttribArray(oPos);
+        gl.disableVertexAttribArray(oNorm);
+      }
+
+      const mp = programs.main;
+      gl.useProgram(mp);
+      if (showWire) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1); }
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, up.atlasTex);
+      gl.uniform1i(gl.getUniformLocation(mp, "uTex"), 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, up.emTex || dummyTex);
+      gl.uniform1i(gl.getUniformLocation(mp, "uEmissiveTex"), 1);
+      gl.uniform1f(gl.getUniformLocation(mp, "uHasEmissive"), up.emTex ? 1 : 0);
+      gl.uniform1i(gl.getUniformLocation(mp, "uStyle"), styleInt());
+      gl.uniform3f(gl.getUniformLocation(mp, "uKeyDir"), -0.45, 0.78, 0.52);
+      gl.uniformMatrix4fv(gl.getUniformLocation(mp, "uViewProj"), false, vp);
+
+      const mMod = gl.getUniformLocation(mp, "uModel");
+      const mNm = gl.getUniformLocation(mp, "uNormalMat");
+      const mAm = gl.getUniformLocation(mp, "uAlphaMask");
+      const mPos = gl.getAttribLocation(mp, "aPos");
+      const mN = gl.getAttribLocation(mp, "aNorm");
+      const mUv = gl.getAttribLocation(mp, "aUv");
+      gl.enableVertexAttribArray(mPos);
+      gl.enableVertexAttribArray(mN);
+      gl.enableVertexAttribArray(mUv);
+
+      for (const b of up.batches) {
+        if (b.doubleSided) gl.disable(gl.CULL_FACE);
+        else { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
+        const wm = pose[b.node];
+        gl.uniform1f(mAm, b.alphaMask ? 1 : 0);
+        gl.uniformMatrix4fv(mMod, false, wm);
+        gl.uniformMatrix3fv(mNm, false, mat3Normal(wm));
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.pos);
+        gl.vertexAttribPointer(mPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.norm);
+        gl.vertexAttribPointer(mN, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.uv);
+        gl.vertexAttribPointer(mUv, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.idx);
+        gl.drawElements(gl.TRIANGLES, b.idxCount, gl.UNSIGNED_SHORT, 0);
+      }
+      gl.disableVertexAttribArray(mPos);
+      gl.disableVertexAttribArray(mN);
+      gl.disableVertexAttribArray(mUv);
+      if (showWire) gl.disable(gl.POLYGON_OFFSET_FILL);
+
+      if (showWire) {
+        gl.useProgram(fp);
+        gl.disable(gl.CULL_FACE);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.enableVertexAttribArray(fPos);
+        for (const b of up.batches) {
+          gl.uniformMatrix4fv(fMvp, false, mat4Mul(vp, pose[b.node]));
+          gl.uniform4f(fCol, b.alphaMask ? 0.45 : 0.05, b.alphaMask ? 1.0 : 0.92, b.alphaMask ? 0.65 : 1.0, 0.72);
+          gl.bindBuffer(gl.ARRAY_BUFFER, b.pos);
+          gl.vertexAttribPointer(fPos, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.edge);
+          gl.drawElements(gl.LINES, b.edgeCount, gl.UNSIGNED_SHORT, 0);
+        }
+        gl.disableVertexAttribArray(fPos);
+        gl.disable(gl.BLEND);
+      }
+    }
+
+    function renderFallback2D(m, pose, vp, bg) {
+      const w = canvas.width, h = canvas.height;
+      ctx2d.fillStyle = `rgb(${Math.round(bg[0]*255)},${Math.round(bg[1]*255)},${Math.round(bg[2]*255)})`;
+      ctx2d.fillRect(0, 0, w, h);
+      const tris = [];
+      const xform = (mat, x, y, z) => [mat[0]*x+mat[4]*y+mat[8]*z+mat[12], mat[1]*x+mat[5]*y+mat[9]*z+mat[13], mat[2]*x+mat[6]*y+mat[10]*z+mat[14], mat[3]*x+mat[7]*y+mat[11]*z+mat[15]];
+      for (const n of m.nodes) {
+        const mvp = mat4Mul(vp, pose[n.id]);
+        for (const p of n.prims) {
+          for (let i = 0; i < p.idx.length; i += 3) {
+            const pts = [0,1,2].map(k => {
+              const vi = p.idx[i+k]*3;
+              const q = xform(mvp, p.pos[vi], p.pos[vi+1], p.pos[vi+2]);
+              return [(q[0]/q[3]*0.5+0.5)*w, (1-(q[1]/q[3]*0.5+0.5))*h, q[2]/q[3]];
+            });
+            tris.push({ pts, z: (pts[0][2]+pts[1][2]+pts[2][2])/3, alpha: p.alphaMask });
+          }
+        }
+      }
+      tris.sort((a,b) => b.z - a.z);
+      ctx2d.strokeStyle = "rgba(80,220,240,0.6)";
+      ctx2d.fillStyle = "rgba(110,160,140,0.8)";
+      for (const tr of tris) {
+        ctx2d.beginPath();
+        ctx2d.moveTo(tr.pts[0][0], tr.pts[0][1]);
+        ctx2d.lineTo(tr.pts[1][0], tr.pts[1][1]);
+        ctx2d.lineTo(tr.pts[2][0], tr.pts[2][1]);
+        ctx2d.closePath();
+        ctx2d.fill();
+        ctx2d.stroke();
+      }
+    }
+
+    function drawAtlasPreview() {
+      const m = mdl();
+      const aw = m.atlas.width, ah = m.atlas.height;
+      const box = 116;
+      const scale = Math.max(1, Math.min(8, Math.floor(box / Math.max(aw, ah))));
+      const dw = aw * scale, dh = ah * scale;
+      atlasCanvas.width = box;
+      atlasCanvas.height = box;
+      atlasCtx.imageSmoothingEnabled = false;
+      atlasCtx.fillStyle = "#1c2028";
+      atlasCtx.fillRect(0, 0, box, box);
+      const ox = Math.floor((box - dw) / 2), oy = Math.floor((box - dh) / 2);
+      const chk = Math.max(4, scale * 2);
+      for (let y = 0; y < dh; y += chk) {
+        for (let x = 0; x < dw; x += chk) {
+          atlasCtx.fillStyle = ((Math.floor(x/chk)+Math.floor(y/chk))%2===0) ? "#272c36" : "#1d2129";
+          atlasCtx.fillRect(ox+x, oy+y, Math.min(chk, dw-x), Math.min(chk, dh-y));
+        }
+      }
+      const paint = (img) => {
+        atlasCtx.imageSmoothingEnabled = false;
+        atlasCtx.drawImage(img, ox, oy, dw, dh);
+        if (showAtlasUv) {
+          for (const isl of m.atlas.islands) {
+            atlasCtx.strokeStyle = isl.alphaMask ? "rgba(110,255,160,0.85)" : "rgba(0,235,255,0.8)";
+            atlasCtx.lineWidth = 1;
+            atlasCtx.strokeRect(ox + isl.x*scale + 0.5, oy + isl.y*scale + 0.5, Math.max(1, isl.w*scale - 1), Math.max(1, isl.h*scale - 1));
+          }
+        }
+      };
+      if (atlasImgCache.has(activeIdx)) {
+        paint(atlasImgCache.get(activeIdx));
+      } else {
+        const img = new Image();
+        img.onload = () => { atlasImgCache.set(activeIdx, img); paint(img); };
+        img.src = m.atlas.dataUrl;
+      }
+    }
+
+    function updateUiButtons() {
+      document.querySelectorAll(".style-btn").forEach(b => {
+        const on = b.dataset.style === styleMode;
+        b.classList.toggle("bg-[var(--primary)]", on);
+        b.classList.toggle("text-[var(--primary-foreground)]", on);
+        b.classList.toggle("bg-[var(--card)]", !on);
+      });
+      document.querySelectorAll(".bg-btn").forEach(b => {
+        const on = b.dataset.bg === bgMode;
+        b.classList.toggle("bg-[var(--primary)]", on);
+        b.classList.toggle("text-[var(--primary-foreground)]", on);
+        b.classList.toggle("bg-[var(--card)]", !on);
+      });
+      document.querySelectorAll(".speed-btn").forEach(b => {
+        const on = parseFloat(b.dataset.speed) === speed;
+        b.classList.toggle("bg-[var(--primary)]", on);
+        b.classList.toggle("text-[var(--primary-foreground)]", on);
+        b.classList.toggle("bg-[var(--card)]", !on);
+      });
+      outlineToggle.checked = showOutline;
+      spinToggle.checked = autoSpin;
+      wireToggle.checked = showWire;
+      pixelToggle.checked = pixelMode;
+      gridToggle.checked = showGrid;
+      atlasUvToggle.checked = showAtlasUv;
+    }
+
+    function activateModel(idx) {
+      activeIdx = idx;
+      activeClipIdx = 0;
+      animTime = 0;
+      const m = mdl();
+      styleMode = m.style === "unlit" ? "unlit" : (m.style === "toon" ? "toon" : "shaded");
+      showOutline = !!(m.outline && m.outline.enabled);
+      outlineToggle.disabled = !m.nodes.some(n => n.prims.some(p => !p.alphaMask && !p.noOutline));
+
+      if (MODELS.length > 1) {
+        modelSelect.classList.remove("hidden");
+        modelSelect.value = String(activeIdx);
+      } else {
+        modelSelect.classList.add("hidden");
+      }
+      expAllBtn.classList.toggle("hidden", MODELS.length <= 1);
+
+      if (m.animations && m.animations.length > 0) {
+        animControls.classList.remove("hidden");
+        animControls.classList.add("flex");
+        scrubberRow.classList.remove("hidden");
+        scrubberRow.classList.add("flex");
+        clipSelect.innerHTML = "";
+        m.animations.forEach((a, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = a.name;
+          clipSelect.appendChild(opt);
+        });
+        animScrubber.max = String(m.animations[0].duration);
+        playing = true;
+        playBtn.textContent = "Pause";
+      } else {
+        animControls.classList.add("hidden");
+        animControls.classList.remove("flex");
+        scrubberRow.classList.add("hidden");
+        scrubberRow.classList.remove("flex");
+        playing = false;
+      }
+
+      const a = m.audit;
+      statsGrid.innerHTML = `
+        <span class="text-[var(--muted-foreground)]">Tris</span><span>${a.tris}</span>
+        <span class="text-[var(--muted-foreground)]">Verts</span><span>${a.verts}</span>
+        <span class="text-[var(--muted-foreground)]">Nodes</span><span>${a.nodes}</span>
+        <span class="text-[var(--muted-foreground)]">Atlas</span><span>${a.atlasSize[0]}×${a.atlasSize[1]}</span>
+        <span class="text-[var(--muted-foreground)]">Fill</span><span>${a.atlasUtilPct}%</span>
+        <span class="text-[var(--muted-foreground)]">TD</span><span>${a.texelDensity.targetPxPerM}px/m</span>
+      `;
+      swatchStrip.innerHTML = "";
+      m.swatches.forEach(hx => {
+        const s = document.createElement("span");
+        s.className = "inline-block w-3.5 h-3.5 rounded-sm border border-[var(--border)]";
+        s.style.background = hx;
+        s.title = hx;
+        swatchStrip.appendChild(s);
+      });
+
+      updateUiButtons();
+      drawAtlasPreview();
+      renderFrame();
+    }
+
+    function base64ToBytes(dataUrl) {
+      const b64 = dataUrl.split(",")[1];
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function pad4Bytes(arr, fill) {
+      const rem = arr.length % 4;
+      if (rem === 0) return arr;
+      const out = new Uint8Array(arr.length + (4 - rem));
+      out.set(arr);
+      out.fill(fill, arr.length);
+      return out;
+    }
+    function buildGlbBytes(m, includeOutline) {
+      const useOut = includeOutline !== undefined ? includeOutline : showOutline;
+      const scale = m.unitScale || (1 / 16);
+      const binParts = [];
+      let binLen = 0;
+      const bufferViews = [];
+      const accessors = [];
+      const extUsed = new Set();
+      const align4 = () => {
+        const rem = binLen % 4;
+        if (rem) { const p = new Uint8Array(4 - rem); binParts.push(p); binLen += p.length; }
+      };
+      const addBytes = (u8, target) => {
+        align4();
+        const off = binLen;
+        binParts.push(u8);
+        binLen += u8.length;
+        const bv = { buffer: 0, byteOffset: off, byteLength: u8.length };
+        if (target) bv.target = target;
+        bufferViews.push(bv);
+        return bufferViews.length - 1;
+      };
+      const addFloats = (vals, type, count, target, minmax) => {
+        const f32 = new Float32Array(vals);
+        const bv = addBytes(new Uint8Array(f32.buffer), target);
+        const acc = { bufferView: bv, componentType: 5126, count, type };
+        if (minmax && count > 0) {
+          const stride = type === "VEC3" ? 3 : 1;
+          const mn = new Array(stride).fill(1e30), mx = new Array(stride).fill(-1e30);
+          for (let i = 0; i < count; i++) {
+            for (let k = 0; k < stride; k++) {
+              const v = vals[i * stride + k];
+              if (v < mn[k]) mn[k] = v;
+              if (v > mx[k]) mx[k] = v;
+            }
+          }
+          acc.min = mn; acc.max = mx;
+        }
+        accessors.push(acc);
+        return accessors.length - 1;
+      };
+      const addIdx = (idxs) => {
+        const u16 = new Uint16Array(idxs);
+        const bv = addBytes(new Uint8Array(u16.buffer), 34963);
+        accessors.push({ bufferView: bv, componentType: 5123, count: idxs.length, type: "SCALAR" });
+        return accessors.length - 1;
+      };
+      const samplers = [{ magFilter: 9728, minFilter: 9728, wrapS: 33071, wrapT: 33071 }];
+      const images = [{ bufferView: addBytes(base64ToBytes(m.atlas.dataUrl)), mimeType: "image/png", name: `${m.name}_atlas` }];
+      const textures = [{ sampler: 0, source: 0 }];
+      let emIdx = null;
+      if (m.atlas.emissiveUrl) {
+        images.push({ bufferView: addBytes(base64ToBytes(m.atlas.emissiveUrl)), mimeType: "image/png", name: `${m.name}_emissive` });
+        emIdx = textures.length;
+        textures.push({ sampler: 0, source: 1 });
+      }
+      const materials = [];
+      const matMap = {};
+      const getMat = (am, ds) => {
+        const k = `${am}:${ds}`;
+        if (matMap[k] !== undefined) return matMap[k];
+        const mat = {
+          name: `${m.name}_${am ? "cutout" : "opaque"}${ds ? "_2s" : ""}`,
+          pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.92 },
+          doubleSided: !!ds,
+        };
+        if (am) { mat.alphaMode = "MASK"; mat.alphaCutoff = 0.5; }
+        if (emIdx !== null) { mat.emissiveTexture = { index: emIdx }; mat.emissiveFactor = [1, 1, 1]; }
+        if (styleMode === "unlit") { extUsed.add("KHR_materials_unlit"); mat.extensions = { KHR_materials_unlit: {} }; }
+        matMap[k] = materials.length;
+        materials.push(mat);
+        return matMap[k];
+      };
+      let outMatIdx = null;
+      const hasOut = useOut && m.nodes.some(n => n.prims.some(p => !p.alphaMask && !p.noOutline));
+      if (hasOut) {
+        extUsed.add("KHR_materials_unlit");
+        const oc = hexToRgb01(m.outline.color);
+        outMatIdx = materials.length;
+        materials.push({
+          name: `${m.name}_outline`,
+          pbrMetallicRoughness: { baseColorFactor: [srgbToLin(oc[0]), srgbToLin(oc[1]), srgbToLin(oc[2]), 1], metallicFactor: 0, roughnessFactor: 1 },
+          extensions: { KHR_materials_unlit: {} },
+          doubleSided: false,
+        });
+      }
+      const meshes = [], gNodes = [], nodeIdx = {};
+      m.nodes.forEach((n, i) => { nodeIdx[n.id] = i; });
+      m.nodes.forEach(n => {
+        const gn = { name: n.id, translation: n.localT.map(c => c * scale) };
+        if (n.restRot.some(a => Math.abs(a) > 1e-5)) gn.rotation = eulerToQuat(n.restRot[0], n.restRot[1], n.restRot[2]);
+        if (n.children.length) gn.children = n.children.map(cid => nodeIdx[cid]);
+        const gPrims = [];
+        for (const p of n.prims) {
+          const ps = p.pos.map(c => c * scale);
+          gPrims.push({
+            attributes: {
+              POSITION: addFloats(ps, "VEC3", ps.length / 3, 34962, true),
+              NORMAL: addFloats(p.norm, "VEC3", p.norm.length / 3, 34962, false),
+              TEXCOORD_0: addFloats(p.uv, "VEC2", p.uv.length / 2, 34962, false),
+            },
+            indices: addIdx(p.idx),
+            material: getMat(p.alphaMask, p.doubleSided),
+          });
+          if (hasOut && !p.alphaMask && !p.noOutline) {
+            const ow = (m.outline.width || 0.45) * scale;
+            const op = ps.map((v, i) => v + p.onorm[i] * ow);
+            const on = p.onorm.map(v => -v);
+            const ri = [];
+            for (let i = 0; i < p.idx.length; i += 3) ri.push(p.idx[i], p.idx[i+2], p.idx[i+1]);
+            gPrims.push({
+              attributes: {
+                POSITION: addFloats(op, "VEC3", op.length / 3, 34962, true),
+                NORMAL: addFloats(on, "VEC3", on.length / 3, 34962, false),
+              },
+              indices: addIdx(ri),
+              material: outMatIdx,
+            });
+          }
+        }
+        if (gPrims.length) { gn.mesh = meshes.length; meshes.push({ name: `${n.id}_mesh`, primitives: gPrims }); }
+        gNodes.push(gn);
+      });
+      const gAnims = (m.animations || []).map(a => {
+        const samp = [], chan = [];
+        a.tracks.forEach(tr => {
+          const inAcc = addFloats(tr.times, "SCALAR", tr.times.length, null, true);
+          let outAcc, tpath;
+          if (tr.path === "rotation") { outAcc = addFloats(tr.values, "VEC4", tr.times.length, null, false); tpath = "rotation"; }
+          else if (tr.path === "position") { outAcc = addFloats(tr.values.map(v => v * scale), "VEC3", tr.times.length, null, false); tpath = "translation"; }
+          else { outAcc = addFloats(tr.values, "VEC3", tr.times.length, null, false); tpath = "scale"; }
+          samp.push({ input: inAcc, output: outAcc, interpolation: tr.interp });
+          chan.push({ sampler: samp.length - 1, target: { node: nodeIdx[tr.node], path: tpath } });
+        });
+        return { name: a.name, samplers: samp, channels: chan };
+      });
+      const doc = {
+        asset: { version: "2.0", generator: "pixel-art-3d" },
+        scene: 0,
+        scenes: [{ name: m.name, nodes: m.roots.map(r => nodeIdx[r]) }],
+        nodes: gNodes, materials, meshes, textures, images, samplers, accessors, bufferViews,
+        buffers: [{ byteLength: binLen }],
+      };
+      if (extUsed.size) doc.extensionsUsed = Array.from(extUsed).sort();
+      if (gAnims.length) doc.animations = gAnims;
+      const enc = new TextEncoder();
+      const jsonB = pad4Bytes(enc.encode(JSON.stringify(doc)), 0x20);
+      const binAll = new Uint8Array(binLen);
+      let pos = 0;
+      for (const ch of binParts) { binAll.set(ch, pos); pos += ch.length; }
+      const binB = pad4Bytes(binAll, 0x00);
+      const total = 12 + 8 + jsonB.length + 8 + binB.length;
+      const out = new Uint8Array(total);
+      const dv = new DataView(out.buffer);
+      dv.setUint32(0, 0x46546C67, true);
+      dv.setUint32(4, 2, true);
+      dv.setUint32(8, total, true);
+      dv.setUint32(12, jsonB.length, true);
+      dv.setUint32(16, 0x4E4F534A, true);
+      out.set(jsonB, 20);
+      dv.setUint32(20 + jsonB.length, binB.length, true);
+      dv.setUint32(24 + jsonB.length, 0x004E4942, true);
+      out.set(binB, 28 + jsonB.length);
+      return out;
+    }
+
+    function buildObjMtl(m) {
+      const scale = m.unitScale || (1/16);
+      const mtl = [`newmtl mat_opaque`, `Ka 1 1 1`, `Kd 1 1 1`, `d 1.0`, `illum 1`, `map_Kd ${m.name}_atlas.png`];
+      if (m.nodes.some(n => n.prims.some(p => p.alphaMask))) {
+        mtl.push("", `newmtl mat_cutout`, `Ka 1 1 1`, `Kd 1 1 1`, `d 1.0`, `illum 1`, `map_Kd ${m.name}_atlas.png`, `map_d ${m.name}_atlas.png`);
+      }
+      const obj = [`# pixel-art-3d: ${m.name}`, `mtllib ${m.name}.mtl`];
+      let vOff = 1;
+      for (const n of m.nodes) {
+        obj.push(`o ${n.id}`);
+        for (const p of n.prims) {
+          obj.push(`usemtl ${p.alphaMask ? "mat_cutout" : "mat_opaque"}`);
+          for (let i = 0; i < p.pos.length; i += 3) obj.push(`v ${((p.pos[i]+n.pivot[0])*scale).toFixed(5)} ${((p.pos[i+1]+n.pivot[1])*scale).toFixed(5)} ${((p.pos[i+2]+n.pivot[2])*scale).toFixed(5)}`);
+          for (let i = 0; i < p.uv.length; i += 2) obj.push(`vt ${p.uv[i].toFixed(6)} ${(1-p.uv[i+1]).toFixed(6)}`);
+          for (let i = 0; i < p.norm.length; i += 3) obj.push(`vn ${p.norm[i].toFixed(5)} ${p.norm[i+1].toFixed(5)} ${p.norm[i+2].toFixed(5)}`);
+          for (let i = 0; i < p.idx.length; i += 3) {
+            const a = vOff+p.idx[i], b = vOff+p.idx[i+1], c = vOff+p.idx[i+2];
+            obj.push(`f ${a}/${a}/${a} ${b}/${b}/${b} ${c}/${c}/${c}`);
+          }
+          vOff += p.pos.length / 3;
+        }
+      }
+      return { obj: obj.join("\n") + "\n", mtl: mtl.join("\n") + "\n" };
+    }
+
+    function buildBbmodelJson(m) {
+      const bb = JSON.parse(JSON.stringify(m.bbmodelTemplate));
+      for (const t of bb.textures || []) {
+        if (t.source === "__ATLAS_DATA_URL__") t.source = m.atlas.dataUrl;
+      }
+      return JSON.stringify(bb, null, 2) + "\n";
+    }
+
+    const CRC_TABLE = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[i] = c >>> 0;
+    }
+    function crc32(d) {
+      let c = 0xffffffff;
+      for (let i = 0; i < d.length; i++) c = CRC_TABLE[(c ^ d[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function buildZip(entries) {
+      const enc = new TextEncoder(), chunks = [], central = [];
+      let off = 0;
+      const u16 = (a,p,v) => { a[p]=v&0xff; a[p+1]=(v>>>8)&0xff; };
+      const u32 = (a,p,v) => { a[p]=v&0xff; a[p+1]=(v>>>8)&0xff; a[p+2]=(v>>>16)&0xff; a[p+3]=(v>>>24)&0xff; };
+      for (const { name, data } of entries) {
+        const nb = enc.encode(name), crc = crc32(data), sz = data.length;
+        const lh = new Uint8Array(30 + nb.length);
+        u32(lh,0,0x04034b50); u16(lh,4,20); u16(lh,6,0x0800); u32(lh,14,crc); u32(lh,18,sz); u32(lh,22,sz); u16(lh,26,nb.length); lh.set(nb,30);
+        chunks.push(lh, data);
+        const cd = new Uint8Array(46 + nb.length);
+        u32(cd,0,0x02014b50); u16(cd,4,20); u16(cd,6,20); u16(cd,8,0x0800); u32(cd,16,crc); u32(cd,20,sz); u32(cd,24,sz); u16(cd,28,nb.length); u32(cd,42,off); cd.set(nb,46);
+        central.push(cd);
+        off += lh.length + sz;
+      }
+      const cdSz = central.reduce((s,a)=>s+a.length, 0);
+      const eocd = new Uint8Array(22);
+      u32(eocd,0,0x06054b50); u16(eocd,8,entries.length); u16(eocd,10,entries.length); u32(eocd,12,cdSz); u32(eocd,16,off);
+      const out = new Uint8Array(off + cdSz + 22);
+      let p = 0;
+      for (const c of chunks) { out.set(c,p); p+=c.length; }
+      for (const c of central) { out.set(c,p); p+=c.length; }
+      out.set(eocd, p);
+      return out;
+    }
+
+    function downloadBytes(bytes, filename, mime) {
+      const blob = new Blob([bytes], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function collectEntries(m, prefix) {
+      const enc = new TextEncoder();
+      const { obj, mtl } = buildObjMtl(m);
+      const entries = [
+        { name: `${prefix}${m.name}.glb`, data: buildGlbBytes(m) },
+        { name: `${prefix}${m.name}.obj`, data: enc.encode(obj) },
+        { name: `${prefix}${m.name}.mtl`, data: enc.encode(mtl) },
+        { name: `${prefix}${m.name}.bbmodel`, data: enc.encode(buildBbmodelJson(m)) },
+        { name: `${prefix}${m.name}_atlas.png`, data: base64ToBytes(m.atlas.dataUrl) },
+        { name: `${prefix}${m.name}_atlas.pxt`, data: enc.encode(m.pxtSource) },
+        { name: `${prefix}${m.name}.p3d.json`, data: enc.encode(m.p3dSource) },
+        { name: `${prefix}${m.name}_audit.json`, data: enc.encode(JSON.stringify(m.audit, null, 2) + "\n") },
+      ];
+      if (m.atlas.emissiveUrl) entries.push({ name: `${prefix}${m.name}_emissive.png`, data: base64ToBytes(m.atlas.emissiveUrl) });
+      return entries;
+    }
+
+    MODELS.forEach((m, i) => {
+      const opt = document.createElement("option");
+      opt.value = String(i); opt.textContent = m.name;
+      modelSelect.appendChild(opt);
+    });
+    modelSelect.addEventListener("change", () => activateModel(parseInt(modelSelect.value, 10)));
+    clipSelect.addEventListener("change", () => {
+      activeClipIdx = parseInt(clipSelect.value, 10);
+      animTime = 0;
+      const c = clip();
+      if (c) animScrubber.max = String(c.duration);
+      renderFrame();
+    });
+    playBtn.addEventListener("click", () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; });
+    document.querySelectorAll(".speed-btn").forEach(b => b.addEventListener("click", () => { speed = parseFloat(b.dataset.speed); updateUiButtons(); }));
+    document.querySelectorAll(".style-btn").forEach(b => b.addEventListener("click", () => { styleMode = b.dataset.style; updateUiButtons(); renderFrame(); }));
+    document.querySelectorAll(".bg-btn").forEach(b => b.addEventListener("click", () => { bgMode = b.dataset.bg; updateUiButtons(); renderFrame(); }));
+    outlineToggle.addEventListener("change", () => { showOutline = outlineToggle.checked; renderFrame(); });
+    spinToggle.addEventListener("change", () => { autoSpin = spinToggle.checked; });
+    wireToggle.addEventListener("change", () => { showWire = wireToggle.checked; renderFrame(); });
+    pixelToggle.addEventListener("change", () => { pixelMode = pixelToggle.checked; renderFrame(); });
+    gridToggle.addEventListener("change", () => { showGrid = gridToggle.checked; renderFrame(); });
+    atlasUvToggle.addEventListener("change", () => { showAtlasUv = atlasUvToggle.checked; drawAtlasPreview(); });
+    animScrubber.addEventListener("input", () => {
+      playing = false; playBtn.textContent = "Play";
+      animTime = parseFloat(animScrubber.value);
+      animTimeEl.textContent = `${animTime.toFixed(2)}s`;
+      renderFrame();
+    });
+
+    document.querySelectorAll(".cam-btn").forEach(b => b.addEventListener("click", () => {
+      autoSpin = false; spinToggle.checked = false;
+      camPanX = 0; camPanY = 0; camZoom = 1.18;
+      const p = b.dataset.cam;
+      if (p === "hero") { camYaw = 35; camPitch = 18; }
+      else if (p === "front") { camYaw = 0; camPitch = 6; }
+      else if (p === "side") { camYaw = 90; camPitch = 6; }
+      else if (p === "back") { camYaw = 180; camPitch = 12; }
+      else if (p === "top") { camYaw = 0; camPitch = 82; }
+      renderFrame();
+    }));
+
+    canvas.addEventListener("pointerdown", e => {
+      dragging = true; dragPan = e.shiftKey || e.button === 2;
+      lastX = e.clientX; lastY = e.clientY;
+      autoSpin = false; spinToggle.checked = false;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (dragPan) {
+        const s = mdl().bounds.radius * 0.008;
+        camPanX -= dx * s * Math.cos(camYaw * Math.PI / 180);
+        camPanY += dy * s;
+      } else {
+        camYaw -= dx * 0.65;
+        camPitch = Math.max(-85, Math.min(85, camPitch + dy * 0.55));
+      }
+      renderFrame();
+    });
+    canvas.addEventListener("pointerup", () => { dragging = false; });
+    canvas.addEventListener("contextmenu", e => e.preventDefault());
+    canvas.addEventListener("dblclick", () => {
+      camYaw = 35; camPitch = 18; camZoom = 1.18; camPanX = 0; camPanY = 0;
+      renderFrame();
+    });
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      camZoom = Math.max(0.55, Math.min(3.2, camZoom * (e.deltaY > 0 ? 1.08 : 0.92)));
+      renderFrame();
+    }, { passive: false });
+
+    const doGlb = () => { const m = mdl(); downloadBytes(buildGlbBytes(m), `${m.name}.glb`, "model/gltf-binary"); flashStatus(`Saved ${m.name}.glb`); };
+    document.getElementById("primary-dl-btn").addEventListener("click", doGlb);
+    document.getElementById("exp-glb").addEventListener("click", doGlb);
+    document.getElementById("exp-obj").addEventListener("click", () => {
+      const m = mdl(), enc = new TextEncoder(), { obj, mtl } = buildObjMtl(m);
+      const z = buildZip([{ name: `${m.name}.obj`, data: enc.encode(obj) }, { name: `${m.name}.mtl`, data: enc.encode(mtl) }, { name: `${m.name}_atlas.png`, data: base64ToBytes(m.atlas.dataUrl) }]);
+      downloadBytes(z, `${m.name}_obj.zip`, "application/zip");
+      flashStatus(`Saved ${m.name}_obj.zip`);
+    });
+    document.getElementById("exp-bb").addEventListener("click", () => {
+      const m = mdl();
+      downloadBytes(new TextEncoder().encode(buildBbmodelJson(m)), `${m.name}.bbmodel`, "application/json");
+      flashStatus(`Saved ${m.name}.bbmodel`);
+    });
+    document.getElementById("exp-atlas").addEventListener("click", () => {
+      const m = mdl();
+      downloadBytes(base64ToBytes(m.atlas.dataUrl), `${m.name}_atlas.png`, "image/png");
+      flashStatus(`Saved ${m.name}_atlas.png`);
+    });
+    document.getElementById("exp-snap").addEventListener("click", () => {
+      renderFrame();
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a"); a.href = url; a.download = `${mdl().name}_snapshot.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      flashStatus("Saved snapshot");
+    });
+    document.getElementById("exp-zip").addEventListener("click", () => {
+      const m = mdl();
+      const entries = collectEntries(m, "");
+      downloadBytes(buildZip(entries), `${m.name}_bundle.zip`, "application/zip");
+      flashStatus(`Saved ZIP (${entries.length} files)`);
+    });
+    expAllBtn.addEventListener("click", () => {
+      let entries = [];
+      MODELS.forEach(m => { entries = entries.concat(collectEntries(m, `${m.name}/`)); });
+      downloadBytes(buildZip(entries), "all_models_bundle.zip", "application/zip");
+      flashStatus(`Saved all (${entries.length} files)`);
+    });
+
+    function tick(now) {
+      const dt = lastFrameMs ? Math.min(0.1, (now - lastFrameMs) / 1000) : 0;
+      lastFrameMs = now;
+      let dirty = false;
+      if (autoSpin && !dragging) { camYaw = (camYaw + dt * 28) % 360; dirty = true; }
+      const c = clip();
+      if (playing && c) {
+        animTime = c.loop ? ((animTime + dt * speed) % Math.max(0.01, c.duration)) : Math.min(c.duration, animTime + dt * speed);
+        animScrubber.value = String(animTime);
+        animTimeEl.textContent = `${animTime.toFixed(2)}s`;
+        dirty = true;
+      }
+      if (dirty) renderFrame();
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener("themechange", renderFrame);
+    initRenderer();
+    activateModel(activeIdx);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

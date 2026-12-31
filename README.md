@@ -1,0 +1,105 @@
+# Pixel Art Skills
+
+Portable **Agent Skills** (`agentskills.io` open standard) for creating crisp, palette-verified pixel-art game assets with **Gemini, Claude, Codex, Cursor, Copilot, and 20+ compatible AI coding agents**.
+
+## Included Skills
+
+| Skill | Format | Highlights |
+| --- | --- | --- |
+| **`pixel-art-sprites`** | `.spr` | Static & animated pixel sprites (characters, creatures, props, tilesets), Oklab reference palette extraction, 4-panel QA sheets, PNG/GIF/APNG/sheet/ZIP exports. |
+| **`pixel-art-textures`** | `.pxt` | 2D seamless tileable surfaces, 1D trim sheets, animated water/lava/sci-fi loops, **UV wireframe layout analysis** (`analyze_uv.py`), palette-exact edge bleed, seam & coverage QA. |
+| **`pixel-art-3d`** | `.p3d.json` | Low-poly faceted 3D models with pixel-art textures, welded-normal inverted-hull outlines, alpha-cutout foliage cards, rigged animations, `.glb`/`.obj`+`.mtl`/`.bbmodel`/`.pxt` exports, and 6-panel QA sheets (Mesa OpenGL ES 2.0 with automatic pure-Python software fallback). |
+
+## Requirements
+
+- **Python 3.10+** and **Pillow** (`pip install pillow` or `uv run --with pillow python3 ...`)
+- **Optional (Linux):** Mesa `libEGL.so.1` + `libGLESv2.so.2` for GPU/Mesa-accelerated headless 3D QA renders (`pixel-art-3d` falls back automatically to its built-in pure-Python software rasterizer when Mesa EGL is unavailable, or force it with `--software`).
+
+---
+
+## Environment-Aware Output Modes
+
+Each skill automatically adapts its output to your client:
+
+- **Terminal CLI Agents (Claude Code, Gemini CLI, Codex CLI, OpenCode, `agy` TUI):**
+  Terminals cannot render HTML UIs inline. The skills skip HTML generation by default, write all ready-to-use assets directly to disk via `--export-all`, print a **24-bit ANSI truecolor half-block (`▀`) preview** (`--term-preview`) directly in your terminal, and run full visual QA on the generated QA PNGs. You can still ask for a standalone offline HTML player (`build_player.py`) anytime.
+- **Antigravity:**
+  Renders the interactive player inline as an `<agent-embed>` artifact.
+- **Web / Sandboxed Chat (Claude.ai, ChatGPT) & IDE HTML Previews:**
+  Delivers both the binary game-ready export bundle and a **100% offline, zero-CDN, self-contained HTML player** (respecting host CSS variables or automatic light/dark `prefers-color-scheme`).
+
+---
+
+## Installation
+
+### Universal (`npx skills`) — Claude Code, Gemini CLI, Codex, Cursor, Copilot, Antigravity, OpenCode
+
+```bash
+# Install all 3 skills into the current project
+npx skills add DCubix/pixel-art-skills
+
+# Or install globally / pick a single skill
+npx skills add DCubix/pixel-art-skills --global
+npx skills add DCubix/pixel-art-skills --skill pixel-art-sprites --global
+```
+
+### Antigravity (CLI / App / IDE)
+
+```bash
+agy plugin install https://github.com/DCubix/pixel-art-skills
+```
+
+### Gemini CLI
+
+```bash
+# Install skills directly
+gemini skills install https://github.com/DCubix/pixel-art-skills
+
+# Or install as a Gemini CLI extension
+gemini extensions install https://github.com/DCubix/pixel-art-skills
+```
+
+### Claude Code
+
+```text
+/plugin marketplace add DCubix/pixel-art-skills
+/plugin install pixel-art-skills@pixel-art-skills
+```
+
+### Claude.ai (Web / Desktop) & Claude Skills API
+
+1. Download the per-skill `.zip` archive(s) from **[GitHub Releases](https://github.com/DCubix/pixel-art-skills/releases)**:
+   - `pixel-art-sprites.zip`
+   - `pixel-art-textures.zip`
+   - `pixel-art-3d.zip`
+2. Enable **Code Execution** in Claude.ai, then open **Customize → Skills** (or **Plugins → Upload**) and upload each `.zip` file. Each archive has the required single top-level `<skill-name>/SKILL.md` folder layout and strict spec-compliant frontmatter.
+
+### Manual / Git-Pinned (Zero Extra Tools)
+
+Copy the desired folder(s) from `skills/` into your repository or home directory:
+- Cross-client standard: `.agents/skills/`
+- Claude Code: `.claude/skills/` or `~/.claude/skills/`
+- Gemini CLI / Antigravity: `.gemini/skills/` or `~/.gemini/skills/`
+
+---
+
+## Repository Layout
+
+```text
+pixel-art-skills/
+├── skills/
+│   ├── pixel-art-sprites/
+│   ├── pixel-art-textures/
+│   └── pixel-art-3d/
+├── scripts/package_zips.py          # Manifest, frontmatter, CSS & portability checks + ZIP builder
+├── .antigravity-plugin/plugin.json  # Antigravity plugin manifest
+├── .claude-plugin/
+│   ├── plugin.json                  # Claude Code plugin manifest
+│   └── marketplace.json             # Claude Code marketplace catalog
+├── gemini-extension.json            # Gemini CLI extension manifest
+└── .github/workflows/release.yml    # Automated validation, smoke tests & ZIP releases
+```
+
+## License
+
+[MIT](LICENSE) © 2026 DCubix

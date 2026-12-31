@@ -1,0 +1,97 @@
+name: Release Skill ZIPs
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: python3 -m pip install --upgrade pip pillow
+
+      - name: Validate manifests/skills and package ZIPs
+        run: python3 -B scripts/package_zips.py
+
+      - name: Smoke test all three skills
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          with tempfile.TemporaryDirectory() as tmp:
+              t = Path(tmp)
+              spr = t / "dot.spr"
+              spr.write_text(
+                  "[meta]\nname = dot\nwidth = 4\nheight = 4\npalette = db16\nloop = 0\n\n"
+                  "[palette]\n. = transparent\nK = #140c1c\nR = #d04648\n\n"
+                  "[frame duration=150 name=a]\n.KK.\nKRRK\nKRRK\n.KK.\n\n"
+                  "[frame duration=150 name=b]\n....\n.KK.\nKRRK\n.KK.\n",
+                  encoding="utf-8",
+              )
+              r = subprocess.run(
+                  ["python3", "-B", "skills/pixel-art-sprites/scripts/render_sprite.py", str(spr),
+                   "--export-all", str(t / "spr_out"), "--qa-sheet", str(t / "spr_qa.png"),
+                   "--verify-palette", "db16", "--term-preview"],
+                  check=True, capture_output=True, text=True,
+              )
+              assert "▀" in r.stdout or "▄" in r.stdout
+
+              pxt = t / "tile.pxt"
+              pxt.write_text(
+                  "[meta]\nname = tile\nwidth = 8\nheight = 8\nmode = seamless\npalette = db16\n\n"
+                  "[palette]\nA = #4e4a4e\nB = #757161\n\n"
+                  "[grid]\n"
+                  "AABBAABB\nAABBAABB\nBBAABBAA\nBBAABBAA\n"
+                  "AABBAABB\nAABBAABB\nBBAABBAA\nBBAABBAA\n",
+                  encoding="utf-8",
+              )
+              r2 = subprocess.run(
+                  ["python3", "-B", "skills/pixel-art-textures/scripts/render_texture.py", str(pxt),
+                   "--export-all", str(t / "tex_out"), "--qa-sheet", str(t / "tex_qa.png"),
+                   "--verify-palette", "db16", "--term-preview"],
+                  check=True, capture_output=True, text=True,
+              )
+              assert "▀" in r2.stdout
+
+              mdl = t / "cube.p3d.json"
+              mdl.write_text(json.dumps({
+                  "meta": {"name": "cube", "texel_density": 16, "style": "shaded", "palette": "db16",
+                           "outline": {"enabled": True, "color": "#140c1c", "width": 0.45}},
+                  "textures": {"body": {"width": 4, "height": 4, "grid": ["RRRR", "ROOR", "ROOR", "DDDD"]}},
+                  "nodes": [{"id": "root", "pivot": [0, 0, 0], "parts": [
+                      {"type": "box", "from": [-2, 0, -2], "to": [2, 4, 2], "tex": "body"}
+                  ]}],
+              }), encoding="utf-8")
+              r3 = subprocess.run(
+                  ["python3", "-B", "skills/pixel-art-3d/scripts/render_model.py", str(mdl),
+                   "--export-all", str(t / "mdl_out"), "--qa-sheet", str(t / "mdl_qa.png"),
+                   "--software", "--term-preview"],
+                  check=True, capture_output=True, text=True,
+              )
+              assert "▀" in r3.stdout or "▄" in r3.stdout
+              print("All CI smoke tests passed.")
+          PY
+
+      - name: Publish GitHub Release ZIPs
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
