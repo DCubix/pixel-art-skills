@@ -2,6 +2,15 @@
 
 Portable **Agent Skills** (`agentskills.io` open standard) for creating crisp, palette-verified pixel-art game assets with **Gemini, Claude, Codex, Cursor, Copilot, and 20+ compatible AI coding agents**.
 
+## Showcase
+
+Every preview below was rendered directly from the editable plain-text sources in [`examples/`](examples/) using the scripts bundled in this repository:
+
+| `pixel-art-sprites` | `pixel-art-textures` | `pixel-art-3d` |
+| :---: | :---: | :---: |
+| <img src="docs/images/sprite_knight.gif" width="192" alt="Animated 24x24 pixel-art knight idle sprite" /> | <img src="docs/images/texture_cobble.png" width="144" alt="Seamless 32x32 mossy cobblestone texture tiled 2x2" /> <img src="docs/images/texture_water.gif" width="144" alt="Animated 16x16 seamless water texture tiled 2x2" /> | <img src="docs/images/model_mech_turntable.gif" width="192" alt="Low-poly pixel-art scout mech turntable GIF" /> |
+| `24×24` · 4f idle · `sweetie16`<br>[`knight_idle.spr`](examples/knight_idle.spr) | `32×32` cobble (`db16`) & `16×16` 4f water (`sweetie16`)<br>[`mossy_cobble.pxt`](examples/mossy_cobble.pxt) · [`water_loop.pxt`](examples/water_loop.pxt) | 344 tris · 7 nodes · `TD=0.99×` · `db16`<br>[`scout_mech.p3d.json`](examples/scout_mech.p3d.json) |
+
 ## Included Skills
 
 | Skill | Format | Highlights |
@@ -9,6 +18,34 @@ Portable **Agent Skills** (`agentskills.io` open standard) for creating crisp, p
 | **`pixel-art-sprites`** | `.spr` | Static & animated pixel sprites (characters, creatures, props, tilesets), Oklab reference palette extraction, 4-panel QA sheets, PNG/GIF/APNG/sheet/ZIP exports. |
 | **`pixel-art-textures`** | `.pxt` | 2D seamless tileable surfaces, 1D trim sheets, animated water/lava/sci-fi loops, **UV wireframe layout analysis** (`analyze_uv.py`), palette-exact edge bleed, seam & coverage QA. |
 | **`pixel-art-3d`** | `.p3d.json` | Low-poly faceted 3D models with pixel-art textures, welded-normal inverted-hull outlines, alpha-cutout foliage cards, rigged animations, `.glb`/`.obj`+`.mtl`/`.bbmodel`/`.pxt` exports, and 6-panel QA sheets (Mesa OpenGL ES 2.0 with automatic pure-Python software fallback). |
+
+## Terminal Preview & Automated QA
+
+In terminal CLI agents (Claude Code, Gemini CLI, Codex CLI, OpenCode, `agy` TUI), `--term-preview` prints crisp **24-bit ANSI truecolor half-block (`▀`/`▄`)** previews right alongside the exported asset summary:
+
+<p align="center">
+  <img src="docs/images/terminal_preview.png" width="880" alt="Side-by-side terminal --term-preview output for knight_idle.spr and scout_mech.p3d.json" />
+</p>
+
+Each skill also generates automated diagnostic QA sheets so the agent can visually inspect silhouettes, grayscale value separation, toroidal seams, UV coverage, wireframes, and texel density before delivering:
+
+<details>
+<summary><strong>Sprite 4-Panel QA Sheet</strong> — <code>knight_idle.spr</code> (Color 1×+8× | Grayscale Values | Silhouette | H-Flip)</summary>
+<br>
+<img src="docs/images/sprite_knight_qa.png" width="760" alt="4-panel QA diagnostic sheet for knight_idle.spr" />
+</details>
+
+<details>
+<summary><strong>Seamless Texture 4-Panel QA Sheet</strong> — <code>mossy_cobble.pxt</code> (Tiled 2×2 | Half-Offset | Grayscale | 4-Way Corner + 1× Wall)</summary>
+<br>
+<img src="docs/images/texture_cobble_qa.png" width="540" alt="4-panel seamless QA diagnostic sheet for mossy_cobble.pxt" />
+</details>
+
+<details>
+<summary><strong>3D Model 6-Panel QA Sheet</strong> — <code>scout_mech.p3d.json</code> (3/4 Hero | Front | Side | Back 3/4 | Grayscale + Wireframe | UV Atlas)</summary>
+<br>
+<img src="docs/images/model_mech_qa.png" width="760" alt="6-panel OpenGL ES 2.0 QA sheet for scout_mech.p3d.json" />
+</details>
 
 ## Requirements
 
@@ -91,6 +128,8 @@ pixel-art-skills/
 │   ├── pixel-art-sprites/
 │   ├── pixel-art-textures/
 │   └── pixel-art-3d/
+├── examples/                        # Editable showcase source files (.spr, .pxt, .p3d.json)
+├── docs/images/                     # Rendered README showcase media & QA diagnostics
 ├── scripts/package_zips.py          # Manifest, frontmatter, CSS & portability checks + ZIP builder
 ├── .antigravity-plugin/plugin.json  # Antigravity plugin manifest
 ├── .claude-plugin/

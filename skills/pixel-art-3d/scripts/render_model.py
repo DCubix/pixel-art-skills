@@ -160,13 +160,19 @@ def build_turntable_gif(
     elif model.animations:
         anim = model.animations[0]
 
-    imgs: list[Image.Image] = []
+    raw_frames: list[Image.Image] = []
     for i in range(frames):
         yaw = (360.0 * i) / frames
         t = (anim.duration * i / frames) if anim else 0.0
         pose = evaluate_pose(model, anim.name if anim else None, t)
         im = render_view(ctx, uploaded, yaw, 18.0, size, size, pose, outline_override=outline_override, bg_rgba=(36, 40, 50, 255))
-        imgs.append(im.convert("P", palette=Image.Palette.ADAPTIVE, colors=128))
+        raw_frames.append(im.convert("RGB"))
+
+    strip = Image.new("RGB", (size * len(raw_frames), size))
+    for i, f in enumerate(raw_frames):
+        strip.paste(f, (i * size, 0))
+    pal_im = strip.quantize(colors=128, method=Image.Quantize.MEDIANCUT)
+    imgs = [f.quantize(palette=pal_im, dither=Image.Dither.NONE) for f in raw_frames]
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     imgs[0].save(
@@ -177,6 +183,7 @@ def build_turntable_gif(
         duration=80,
         loop=0,
         disposal=2,
+        optimize=False,
     )
     return out_path
 
